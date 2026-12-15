@@ -1,0 +1,8 @@
+MakeHuman assets used by blender/madeira-skate (all CC0, makehumancommunity.org asset packs)
+
+clothes/cortu_cargo_pants   pants01 pack, author Cortu, CC0
+clothes/shoes05             makehuman_system_assets pack, CC0
+hair/short02                makehuman_system_assets pack, CC0
+skins/young_caucasian_male  makehuman_system_assets pack, CC0
+
+Downloaded 2026-12-14 from https://static.makehumancommunity.org/assets/assetpacks.html
