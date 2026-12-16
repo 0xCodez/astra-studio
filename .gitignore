@@ -1,0 +1,23 @@
+node_modules/
+dist/
+renders/
+.DS_Store
+
+# Unreal
+unreal/*/Saved/
+unreal/*/Intermediate/
+unreal/*/DerivedDataCache/
+unreal/*/Binaries/
+
+# Debug scenes
+blender/**/_debug*.blend
+*.blend1
+__pycache__/
+*.pyc
+
+# Local configuration and environments
+.venv/
+.env
+.env.*
+!.env.example
+.claude/settings.local.json

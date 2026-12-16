@@ -1,0 +1,15 @@
+{
+  "seed": 167,
+  "hook": "CODE",
+  "product": ["ASTRA", "STUDIO"],
+  "features": ["Motion", "Games", "Films"],
+  "tagline": ["Motion, games and films", "built in code."],
+  "colors": {
+    "paper": "#F4F0E6",
+    "ink": "#131316",
+    "muted": "#807F81",
+    "accent": "#FF4D20",
+    "shadow": "#5A0C11",
+    "light": "#FFBE75"
+  }
+}
