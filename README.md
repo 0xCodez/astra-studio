@@ -1,8 +1,8 @@
 <p align="center">
-  <strong>Astra Studio</strong> is a local toolkit for motion graphics, cinematic shots and playable 3D scenes.
+  <img src="studio/gallery/astra.png" width="100%" alt="Astra Studio">
 </p>
 <p align="center">
-  <a href="studio/gallery/orrery.gif"><img src="studio/gallery/astra.png" width="88%" alt="Astra Studio checking a five-second render of a brass orrery"></a>
+  A local toolkit for motion graphics, cinematic shots and playable 3D scenes.
 </p>
 <p align="center">
   <a href="studio/install/SETUP.md">Setup guide</a> ·
@@ -37,6 +37,18 @@ npm run dev -- --port 5201 --strictPort
 ```
 
 Open [the preview](http://localhost:5201/demo/intro/) and edit `threejs/demo/intro/main.js`. Append `?t=1.5` to freeze the animation, `?pass=clay` to check the lighting or `?pass=wire` to inspect the mesh.
+
+## Work with agents
+
+<p align="center">
+  <a href="https://github.com/0xCodez/astra-studio/blob/starter/.claude/skills/first-cut/SKILL.md"><img src="studio/gallery/workflow.png" alt="First-cut workflow example in a light terminal" width="100%"></a>
+</p>
+
+In a compatible agent host, try the example below. [First cut](https://github.com/0xCodez/astra-studio/blob/starter/.claude/skills/first-cut/SKILL.md) takes a single shot from brief to master. [Produce shot](https://github.com/0xCodez/astra-studio/blob/starter/.claude/skills/produce-shot/SKILL.md) coordinates work across a larger production.
+
+~~~text
+/first-cut orrery Make a five-second clockwork loop.
+~~~
 
 ## Documentation
 
