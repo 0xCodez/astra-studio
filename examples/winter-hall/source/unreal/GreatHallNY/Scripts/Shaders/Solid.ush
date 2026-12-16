@@ -1,0 +1,239 @@
+// Outputs are real deferred PBR inputs. Small emissive terms represent
+// reflected cavity light and distant sources too small for a point light.
+float3 base = Pigment.rgb;
+float metal = Conductivity, rough = Rough, ao = 1.0, mask = 1.0;
+float3 emit = float3(0,0,0);
+float3 normalSize = abs(n);
+float2 uvw = normalSize.z>max(normalSize.x,normalSize.y)?p.xy:(normalSize.x>normalSize.y?p.yz:p.xz);
+float4 weathering=WEATHER(uvw*.56);
+float4 fine=WEATHER(uvw*3.35);
+float grit=dot(fine-.5,float4(.28,.32,.24,.16));
+float cameraRange=length(EyeCM*.01-p);
+float closeUp=1.-smoothstep(5.,23.,cameraRange);
+float pierDistance=abs(f.modp(p.x+2.625,5.25)-2.625);
+float rowDistance=abs(f.modp(p.y,3.)-1.5);
+float nearestFir=min(length(float2((p.x-37.)*.95,p.y)),length(float2(p.x-30.,abs(p.y)-5.78)));
+nearestFir=min(nearestFir,length(float2(p.x-(p.y>0.?14.:9.),abs(p.y)-5.78)));
+float firPool=exp(-.4*nearestFir*nearestFir-.065*pow(max(0.,p.z-3.5),2.));
+float aisle=smoothstep(1.,2.,p.x)*(1.-smoothstep(36.,42.,p.x));
+float overhead=exp(-.039*pow(abs(p.z-5.8),2.))*aisle;
+float3 amber=lerp(warm,glint,.1);
+float3 reflectionVector=reflect(-v,n);
+float fresnel=pow(1.-saturate(dot(n,v)),5.);
+
+#if defined(HALL_STONE) || defined(HALL_FLOOR)
+  float2 block=float2(.82,.40);
+  #ifdef HALL_FLOOR
+    block=float2(1.05,.75);
+  #endif
+  float2 masonry=uvw/block;
+  #ifdef HALL_STONE
+    masonry.x+=floor(masonry.y)*.5+.18*floor(min(1.,abs(n.x))+.45);
+  #endif
+  float id=f.cell(floor(masonry));
+  float2 face=(.5-abs(frac(masonry)-.5))*block;
+  float mortar=min(face.x,face.y)+(fine.r-.5)*.009+.003*(fine.b-.5);
+  float bevel=smoothstep(.003,.024,mortar);
+  float joint=f.seam(mortar,.0075);
+  float bump=.009*bevel+.007*weathering.g+.002*fine.g+.001*grit;
+  n=f.relief(n,p,bump*(.33+.67*closeUp));
+  base*=.52+.31*id+.28*weathering.r+.21*weathering.g+.28*grit;
+  base*=1.-.52*joint;
+  ao*=.76+.24*bevel;
+  rough=clamp(rough+.2*(weathering.r-.5)+grit*.17,.23,1.);
+  #ifdef HALL_STONE
+    float rise=p.z-3.17;
+    float soot=smoothstep(0.,.32,rise)*(1.-smoothstep(.26,2.4,rise))*
+      (1.-smoothstep(.02,.22+.39*max(0.,rise),pierDistance));
+    base*=1.-soot*(.25+.32*weathering.r)*smoothstep(5.7,6.3,abs(p.y));
+    ao*=.61+.39*smoothstep(0.,.44,p.z);
+    ao*=.83+.17*smoothstep(.24,.63,pierDistance);
+  #else
+    float ends=max(6.-p.x,p.x-32.);
+    float shade=1.-smoothstep(-.16,.46,max(rowDistance-.87,ends));
+    ao*=1.-.77*shade;
+    ao*=1.-.64*smoothstep(5.74,6.71,abs(p.y));
+    float damp=smoothstep(.44,.69,weathering.r*.75+weathering.g*.25)*(1.-smoothstep(1.,12.,p.x));
+    base*=1.-damp*.48;
+    metal=.08+damp*.48;
+    rough=.53-.32*damp;
+  #endif
+#elif defined(HALL_WOOD) || defined(HALL_BOARD)
+  float2 plank=uvw;
+  #ifdef HALL_WOOD
+    if (abs(n.z)<.4 && (abs(p.y)>6. || p.z>6.5 || p.x<.5)) plank=uvw.yx;
+  #endif
+  float2 grainUV=plank*float2(.19,2.8);
+  float seed=f.cell(floor(float2(plank.y/.215,plank.x/3.5)));
+  grainUV.y+=.116*weathering.r+.024*weathering.g;
+  float4 fibres=WEATHER(grainUV);
+  float rings=.5+.5*sin(72.*(grainUV.y+.064*fibres.r+.008*fibres.g));
+  float gaps=f.seam(abs(frac(plank.y/.215+.5)-.5)*.215,.00185);
+  float streak=dot(fibres,float4(.44,.34,.14,.08));
+  float wearEdge=smoothstep(.45,.5,max(abs(objectP.y),abs(objectP.x)))*step(.55,abs(n.z));
+  base*=.32+1.04*streak+.17*rings+.14*weathering.r;
+  base*=lerp(float3(.9,.73,.58),glint*1.35,wearEdge);
+  float ridge=.003*streak+.0005*rings;
+  #ifdef HALL_BOARD
+    float radial=length(float2(f.modp(p.x+.17,.91)-.455,f.modp(abs(p.y),3.)-1.16));
+    float ring=f.seam(radial-.056,.0035)*smoothstep(.32,.74,weathering.r);
+    base*=(1.-.74*gaps)*(1.-.36*ring)*(.79+.4*seed);
+    rough-=.15*weathering.r;
+    ridge-=.003*gaps;
+  #endif
+  n=f.relief(n,p,ridge*(.18+.82*closeUp));
+  rough+=.17*(fibres.g-.5);
+#elif defined(HALL_RUG) || defined(HALL_RUNNER)
+  #ifdef HALL_RUG
+    float width=.424;
+    float2 textile=p.xy;
+  #else
+    float width=.163;
+    float2 textile=float2(p.x,f.modp(p.y,3.)-1.5);
+  #endif
+  float2 clothUV=textile/width;
+  float edge=abs(clothUV.y);
+  float2 motif=float2(f.modp(clothUV.x+1.,2.)-1.,clothUV.y);
+  float star=length(motif)*(.83+.17*cos(8.*atan2(motif.y,motif.x)));
+  float lace=f.seam(star-.34,.016)+f.seam(abs(motif.x)+abs(motif.y)-.65,.017);
+  float braid=f.seam(edge-.773-.067*cos(32.*clothUV.x),.021)+f.seam(edge-.919,.018)+f.seam(edge-.66,.019);
+  float yarn=saturate(lace+braid);
+  base=lerp(base*(.77+.33*weathering.r),gilding,.59*yarn);
+  rough=.78-.3*yarn;
+  metal=.43*yarn;
+  ao*=.85+.22*fine.g;
+  n=f.relief(n,p,.00075*yarn+.00032*grit);
+#elif defined(HALL_CLOTH)
+  float2 weave=Pattern*350.;
+  float rib=sin(weave.x)*sin(weave.y);
+  base*=.72+.25*weathering.g+.19*fine.b+.095*rib*closeUp;
+  base*=1.-wear.g*.38;
+  if(abs(p.y)>6.27 && objectP.z<-.58) {
+    float u=abs(objectP.x);
+    float fall=-objectP.z-.58;
+    float hem=3.46-u*.433-fall;
+    float edge=min(.593-u,hem);
+    float stitch=f.seam(edge-.047,.006)+f.seam(edge-.124,.005);
+    float knot=f.seam(abs(f.modp(fall+.054,.108)-.054)*.43+abs(edge-.085)-.024,.0045);
+    float chain=f.seam(edge-.085-.018*cos(fall*58.),.0045);
+    float braid=saturate(stitch+chain+knot);
+    float brocade=f.seam(sin(u*24.)*sin(fall*14.)-.73,.084);
+    base*=1.-.097*brocade;
+    base=lerp(base,gilding*.61,braid);
+    metal=lerp(metal,.62,braid);
+    rough=lerp(rough,.43,braid);
+  }
+  emit+=glint*fresnel*.082;
+  n=f.relief(n,p,.00028*closeUp*rib);
+#elif defined(HALL_NEEDLES)
+  float across=abs(Pattern.x-.5)*2.;
+  float along=Pattern.y;
+  float tip=.984-.36*along*along;
+  float flow=21.*along-4.2*across+.42*wear.x+.08*along*across;
+  float width=.39-.18*across;
+  float micro=smoothstep(width-.08,width+.04,abs(frac(flow)-.5));
+  mask=across>tip || (across>.085 && micro>.56+smoothstep(4.,10.,cameraRange)*.46)?0.:1.;
+  base*=lerp(.49,1.85,along)*(.62+wear.r*.84+weathering.b*.48);
+  base=lerp(base,gilding*.19,wear.b*.71);
+  ao*=(1.-.58*wear.g)*(1.-.52*micro);
+  n=normalize(n+float3(.18*(Pattern.x-.5),.23*micro,.27*along));
+  emit+=base*(.21+.74*pow(max(n.z,0.),2.))*(.37+.65*firPool);
+#elif defined(HALL_METAL) || defined(HALL_BAUBLE) || defined(HALL_LACQUER)
+  float4 scuff=WEATHER(uvw*float2(.95,7.5));
+  float variationMask=dot(scuff-.5,float4(.28,.34,.28,.10));
+  rough+=variationMask*.12+.115*wear.x+.12*wear.g;
+  base*=.96+.19*grit+.18*variationMask;
+  n=f.relief(n,p,(.00017*variationMask+.00038*weathering.g)*closeUp);
+  if(length(p-float3(37.,0.,8.66))<.35)
+    emit+=warm*(.69+smoothstep(8.42,8.96,wave)*(3.48+abs(n.x)));
+  #ifdef HALL_BAUBLE
+    float3 lacquer=lerp(base*.57,gilding,step(.45,variation));
+    lacquer=lerp(lacquer,glint,step(.79,variation));
+    lacquer=lerp(lacquer,navy*3.5,step(.93,variation));
+    float angle=atan2(objectP.y,objectP.x);
+    float stripe=f.seam(objectP.z-.135*sin(angle*8.),.023)+f.seam(abs(objectP.z)-.28,.014);
+    float filigree=step(.24,frac(variation*17.))*saturate(stripe);
+    base=lerp(lacquer,gilding*1.3,filigree);
+    rough=.115+.042*filigree+.1*variationMask;
+    metal=.85;
+  #endif
+  ao*=1.-.48*wear.g;
+#elif defined(HALL_CARVING)
+  n=f.relief(n,p,.0014*grit);
+  base*=.85+.35*weathering.g+grit*.3;
+  ao*=1.-.69*wear.g;
+  if(p.z>2.26 && objectP.y>.08) {
+    float raised=smoothstep(.151,.168,objectP.y);
+    float field=smoothstep(.134,.147,objectP.y)*(1.-raised);
+    base=lerp(base,navy*2.69,field*.86);
+    base=lerp(base,gilding*.93,raised);
+    metal=.3*field+.44*raised;
+    rough=.59-.31*raised;
+    emit+=gilding*raised*.094;
+  }
+#elif defined(HALL_WAX)
+  float cap=1.-smoothstep(.003,.077,abs(.21-objectP.z));
+  float runs=.5+.5*sin(17.*atan2(objectP.x,objectP.y)+weathering.y*2.);
+  float bead=pow(runs,8.)*smoothstep(.073,.185,objectP.z);
+  emit+=warm*energy*(cap*cap*1.46+.31*wear.r)+base*warm*.19*energy;
+  base*=(.77+.12*variation+.12*wear.b-.49*wear.g)*(.98+.02*weathering.g);
+  rough-=.31*wear.b;
+  n=f.relief(n,p,(.00067*bead+.00011*grit)*closeUp);
+#elif defined(HALL_FOOD)
+  base*=(1.-wear.b*.78)*(.67+.53*weathering.b+grit*.44);
+  n=f.relief(n,p,.00062*grit*closeUp);
+#else
+  base*=.95+.21*grit+.06*weathering.r;
+  ao*=1.-.5*wear.g;
+#endif
+
+// Distant glints from rows of candles stay visible in the convex metal even
+// when those lights are behind the camera, beyond the screen-space reflection.
+if (metal>.2) {
+  float3 refl=reflect(-v,n);
+  float2 dome=float2(atan2(refl.y,refl.x),asin(clamp(refl.z,-.999,.999)));
+  float2 grid=dome*float2(11.46,8.6);
+  float2 cell=floor(grid);
+  float2 spark=frac(grid)-.5-.27*float2(sin(cell.y*1.71),cos(cell.x*4.2));
+  float radius=.017+.24*rough+.05*min(1.,fwidth(grid.x));
+  float shape=exp(-dot(spark,spark)/(radius*radius));
+  float glints=shape*smoothstep(.3,.9,f.cell(cell))*(1.-smoothstep(.15,.83,rough));
+  float3 reflection=lerp(cold*.09,amber*.28,saturate(.4-refl.z));
+  reflection+=glints*warm*3.7*energy*smoothstep(-.32,.3,refl.z);
+  reflection+=cold*.77*pow(saturate(refl.x),18.)*smoothstep(-.3,0.,refl.z);
+  #ifdef HALL_LACQUER
+    float nearPins=pow(saturate(dot(refl,normalize(float3(-.79,-.55,.89)))),188.)
+                  +pow(saturate(dot(refl,normalize(float3(.76,-.51,.914)))),253.);
+    float ribbon=pow(saturate(dot(refl,normalize(float3(-.72,-.35,-.15)))),18.);
+    float3 environment=TextureCubeSampleLevel(RoomMap,RoomMapSampler,refl,0.).rgb;
+    float3 filtered=min(environment,float3(3.5,3.5,3.5));
+    base*=.37;
+    rough=.18+.056*variationMask;
+    emit+=warm*nearPins*1.45+glint*glints*.32+base*.028+filtered*(.22+.45*fresnel);
+    reflection+=filtered*1.78;
+    reflection=reflection*1.23+warm*(.11+pow(abs(1.-n.z),2.)*.052+.46*ribbon);
+  #endif
+  #ifdef HALL_BAUBLE
+    reflection+=glint*.142+warm*.126;
+  #endif
+  emit+=reflection*lerp(base,float3(1,1,1),fresnel*.85)*metal;
+}
+float canopy=smoothstep(8.4,15.8,p.z);
+float low=.54+.46*smoothstep(0.,1.,p.z);
+float3 skylight=cold*(.039+.07*saturate(n.z*.5+.5)+.074*canopy);
+float3 bounce=amber*(.119+.185*overhead+.32*firPool)*energy;
+float3 fill=(skylight+bounce)*low;
+float3 fire=lerp(warm,fireTone,.34);
+float2 hearth=float2((p.x-24.)*.72,p.y-6.35);
+fill+=fire*(.134*exp(-.28*dot(hearth,hearth))+.061*f.pulse(t,pierDistance));
+emit+=base*fill*(1.-metal*.83)*ao;
+emit+=flash*base*amber*(.29+1.47*firPool);
+GlowOut=max(0.,emit);
+NormalOut=n;
+RoughOut=clamp(rough,.067,1.);
+MetalOut=saturate(metal);
+ShadeOut=saturate(ao);
+MaskOut=mask;
+#undef WEATHER
+#undef GRAIN
+return max(0.,base*ao);

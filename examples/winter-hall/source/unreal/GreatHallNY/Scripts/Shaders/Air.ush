@@ -1,0 +1,158 @@
+// One quad per seed. UV0 is the quad corner. UV2 and UV3 form a random
+// four-vector. UV4 is source width/rise or emission time. UV5 and UV6 hold
+// the original centre in metres so particles can never slip with the camera.
+float4 seed=float4(ObjectXY,ObjectZSeed);
+float3 start=float3(WearExtra,HomeZ.x);
+float3 p=start;
+float diameter=.012, shine=1., angle=0., ratio=1., soft=0.;
+float3 tint=warm;
+float tau=6.283185307;
+float phase=tau*seed.x;
+float3 eye=EyeCM*.01;
+float where=length(eye-p);
+float glimmer=0.;
+#if defined(HALL_ASH)
+  float age=frac(seed.x+t*(.38+.58*seed.y));
+  float swirl=t*3.4+seed.w*167.+age*3.7;
+  p.x+=WearRG.x*(seed.z-.5)*.78+sin(swirl)*age*.164;
+  p.y+=WearRG.x*.14*cos(swirl)-age*(.06+.36*seed.y);
+  p.z+=WearRG.y*(.12+age*(1.64-.64*age)*(.78+.45*seed.w));
+  shine=(1.-age)*smoothstep(0.,.16,age)*(.84+seed.w*4.09);
+  diameter=.022+.025*seed.z;
+  angle=.39*cos(swirl);
+  ratio=1.8+seed.y*.85;
+  tint=lerp(fireTone,warm,saturate(shine*.5));
+#elif defined(HALL_DUST)
+  p.z+=.15*sin(t*.79+phase*2.3)+.06*t*seed.y;
+  p.x+=.41*sin(.39*t+phase);
+  p.y+=.44*cos(.29*t+phase*2.5);
+  float pool=exp(-.49*pow(abs(abs(p.y)-5.),2.)-.22*pow(abs(p.z-3.5),2.));
+  float blink=pow(max(0.,cos(t*(.72+1.91*seed.z)+phase)),9.);
+  float backlight=smoothstep(3.,9.,p.z)*(.32+.68*sin(p.x*.63)*sin(p.x*.63));
+  float hush=.26+.25*backlight+.45*pool;
+  shine=(.27+blink*1.41)*hush*energy*seed.w*smoothstep(.1,.7,where);
+  diameter=max(where*.0025,.0057+.0119*seed.z);
+#elif defined(HALL_FLAKE)
+  float age=max(0.,t-28.);
+  float appear=smoothstep(28.+seed.z*.23,29.+seed.z*.29,t);
+  p.z-=age*(.39+.48*seed.y);
+  p.x+=sin(phase*2.8+age*(.83+.36*seed.z))*.46+age*.075;
+  p.y+=cos(phase*3.4+age*(.78+.73*seed.y))*.34-age*.081;
+  float flutter=.68+.26*pow(abs(cos(phase*4.8+age*2.8)),2.);
+  shine=appear*flutter*(1.02+1.19*seed.w)*smoothstep(.05,.81,p.z);
+  diameter=(.0147+seed.w*.0265)*flutter;
+  angle=age*2.1+phase;
+  ratio=1.+.44*seed.y;
+  where=length(eye-p);
+  soft=1.-smoothstep(.1,3.7,where);
+  diameter=clamp(diameter+soft*.018*where,.0024*where,.06*where);
+  shine*=1.-soft*.77;
+  tint=lerp(cold,glint,saturate(.38+.35*shine));
+#elif defined(HALL_TRAIL)
+  float life=(t-28.)/5.;
+  float delay=pow(seed.x,1.68)*.243;
+  float head=life-delay;
+  float path=saturate(head);
+  float fade=1.-smoothstep(.957,1.02,head);
+  float turn=path*tau*2.65+start.x+seed.w*delay*2.32;
+  float r=.28+2.49*pow(1.-path,.89)+.11*sin(4.*turn);
+  float scatter=.037+delay*1.15;
+  p=float3(37.+r*cos(turn),r*sin(turn),.73+path*8.21);
+  p+=float3(sin(phase*77.+seed.y*4.),cos(phase*49.+seed.z),seed.w-.5)*scatter;
+  shine=(1.-seed.x)*smoothstep(.0,.045,head)*fade*(1.6+2.7*seed.w);
+  diameter=.032+.038*seed.z;
+  tint=lerp(warm,glint,.31);
+#elif defined(HALL_STAR)
+  float age=(t-33.)/2.;
+  float progress=saturate(age-seed.y*.135);
+  float r=(1.-pow(1.-progress,3.))*(.39+2.49*seed.w);
+  p=float3(36.87+r*cos(phase),r*(seed.z-.5)*1.77,8.66+r*sin(phase)-progress*progress*2.4);
+  shine=smoothstep(0.,.04,progress)*pow(1.-progress,1.52)*(2.4+seed.w*4.4);
+  diameter=.075+.061*seed.z;
+  tint=lerp(warm,glint,.31);
+#elif defined(HALL_CROWN)
+  float age=(t-33.)/2.;
+  float burst=exp(-pow(abs((age-.061)*9.7),2.));
+  shine=smoothstep(-.084,.037,age)*(.43+burst*2.8);
+  diameter=2.55+1.14*burst;
+  angle=age*.128;
+  tint=lerp(warm,glint,.23);
+#elif defined(HALL_EMBERTRAIL) || defined(HALL_ICETRAIL)
+  #ifdef HALL_EMBERTRAIL
+    float life=.666666666667, scale=.83;
+    float2 interval=float2(235./24.,331./24.);
+    tint=warm;
+  #else
+    float life=1., scale=1.87;
+    float2 interval=float2(502./24.,614./24.);
+    tint=lerp(cold,glint,.39);
+  #endif
+  float age=saturate((t-WearRG.x)/life);
+  float turn=seed.w*tau+age*2.;
+  float radius=(.006+.45*age)*seed.x*seed.x+.0035;
+  p+=scale*radius*float3(sin(turn),sin(seed.w*tau*11.27+age),cos(turn));
+  p.z-=age*age*scale*.237;
+  float fade=smoothstep(interval.x,interval.x+.16,t)*(1.-smoothstep(interval.y-.21,interval.y+.41,t));
+  float twinkle=pow(.5+.5*sin(t*(15.+9.*seed.y)+seed.w*tau*8.),3.);
+  shine=step(WearRG.x,t)*(.61+twinkle*2.48)*pow(1.-age,1.86)*(.36+.87*seed.z);
+  float sparkle=pow(1.-age,12.);
+  diameter=(.0061+seed.y*.0211+sparkle*.0222)*scale;
+  if(seed.x>.89) {diameter*=1.42; shine*=.62;}
+  shine*=fade*smoothstep(.28,.86,where);
+  tint=lerp(tint,glint,.32*sparkle);
+#else
+  float flickerPhase=dot(p,float3(8.14,2.86,7.6));
+  float flicker=(.89+.073*cos(flickerPhase+t*3.8)+.054*sin(flickerPhase*2.+t*16.6))*energy;
+  float wavefront=exp(-3.25*pow(abs(p.z-wave),2.))*smoothstep(33.,35.,p.x);
+  flicker*=1.+wavefront*3.58;
+  glimmer=pow(max(0.,cos(flickerPhase+t*1.14)),76.)*(.38+.42*sin(flickerPhase*13.7)+.65*flash);
+  #ifdef HALL_BULB
+    diameter=clamp(.1778*(1.+wavefront*.72),.0062*where,.128*where);
+    shine=1.41*flicker;
+    tint=lerp(warm,glint,.25);
+  #else
+    diameter=clamp(.292,.0093*where,.128*where);
+    shine=1.52*flicker;
+    tint=lerp(warm,glint,.09);
+  #endif
+  p+=normalize(eye-start)*min(.026,where*.013);
+#endif
+shine*=smoothstep(.085,.38,length(eye-p));
+#if defined(VERTEX_OFFSET)
+  float3 look=normalize(p-eye);
+  float3 right=normalize(cross(float3(0,0,1),look)+float3(0,.000001,0));
+  float3 up=cross(look,right);
+  float2 corner=Pattern-.5;
+  float3 offset=(right*corner.x+up*corner.y)*diameter*step(.0003,shine);
+  return (p+offset)*100.-WorldCM;
+#else
+  float2 uv=Pattern*2.-1.;
+  float2 pointUV=float2(cos(angle)*uv.x+sin(angle)*uv.y,-sin(angle)*uv.x+cos(angle)*uv.y);
+  pointUV.x*=ratio;
+  float d=length(pointUV);
+  float edge=saturate(1.-d);
+  float brightness=exp(-5.*d*d);
+  #if defined(HALL_ASH)
+    brightness=1.-smoothstep(.0,1.,d);
+  #elif defined(HALL_FLAKE)
+    brightness=lerp(exp(-4.*d*d),.69*(1.-smoothstep(.68,1.,d)),soft);
+    brightness+=soft*.17*exp(-180.*(d-.72)*(d-.72));
+  #elif defined(HALL_TRAIL) || defined(HALL_STAR) || defined(HALL_ICETRAIL) || defined(HALL_EMBERTRAIL)
+    brightness=exp(-9.*d*d)+.32*exp(-38.*min(abs(pointUV.x),abs(pointUV.y)))*saturate(1.-d*d);
+  #elif defined(HALL_CROWN)
+    float axis=exp(-95.*min(abs(pointUV.x),abs(pointUV.y)));
+    float diagonal=exp(-83.*abs(abs(pointUV.x)-abs(pointUV.y)));
+    brightness=.28*exp(-9.*d*d)+1.69*exp(-186.*d*d)+(axis*.62+diagonal*.39)*edge*edge;
+  #elif defined(HALL_WICK) || defined(HALL_BULB) || defined(HALL_TABLE)
+    float haze=pow(edge,3.)*.26;
+    float star=glimmer*exp(-58.*min(abs(pointUV.x),abs(pointUV.y)))*pow(edge,1.8);
+    #ifdef HALL_BULB
+      float body=exp(-dot(uv,uv)*82.)*3.6;
+    #else
+      float2 shape=uv/float2(max(.018,.104*(1.-uv.y*2.1)),.218);
+      float body=exp(-dot(shape,shape)*1.55)*lerp(1.25,5.2,smoothstep(1.85,6.,where));
+    #endif
+    brightness=haze+body+star+body*body*.055;
+  #endif
+  return max(0.,tint*brightness*shine*step(d,1.));
+#endif

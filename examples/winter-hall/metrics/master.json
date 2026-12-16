@@ -1,0 +1,60 @@
+{
+  "file": "master.mp4",
+  "format": "mov,mp4,m4a,3gp,3g2,mj2",
+  "duration": 36,
+  "size": 132495892,
+  "video": {
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "pixFmt": "yuv420p",
+    "fps": 48,
+    "rFps": 48,
+    "frames": 1728,
+    "duration": 36,
+    "bitrate": 29241131
+  },
+  "audio": {
+    "codec": "aac",
+    "sampleRate": 48000,
+    "channels": 2,
+    "layout": "stereo",
+    "duration": 36,
+    "bitrate": 192716
+  },
+  "checks": [
+    {
+      "ok": true,
+      "text": "has a video stream"
+    },
+    {
+      "ok": true,
+      "text": "frame count 1728 \u2248 duration \u00d7 fps (1728)"
+    },
+    {
+      "ok": true,
+      "text": "even dimensions 1920x1080"
+    },
+    {
+      "ok": true,
+      "text": "constant frame rate (r 48.000 / avg 48.000)"
+    },
+    {
+      "ok": true,
+      "text": "fps 48.000 = 48"
+    },
+    {
+      "ok": true,
+      "text": "duration 36.000 = 36 s"
+    },
+    {
+      "ok": true,
+      "text": "size 1920x1080 = 1920x1080"
+    },
+    {
+      "ok": true,
+      "text": "audio length 36.000 \u2248 video 36.000"
+    }
+  ],
+  "pass": true
+}

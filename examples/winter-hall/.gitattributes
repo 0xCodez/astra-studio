@@ -1,0 +1,5 @@
+*.mp4 binary
+*.fbx binary
+*.jpg binary
+inspector.html -diff
+media/*.svg linguist-generated=true

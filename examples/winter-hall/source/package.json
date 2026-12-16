@@ -1,0 +1,29 @@
+{
+  "name": "astra-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite threejs --bypass-lock",
+    "shot": "node tools/screenshot.mjs",
+    "video": "node tools/render-video.mjs",
+    "compare": "node tools/compare.mjs",
+    "mux": "node tools/mux.mjs",
+    "breakdown": "node tools/breakdown.mjs",
+    "probe": "node tools/probe.mjs",
+    "phone": "node tools/phone.mjs",
+    "motion": "node unreal/GreatHallNY/Scripts/motion.mjs",
+    "clearance": "node unreal/GreatHallNY/Scripts/check.mjs && node unreal/GreatHallNY/Scripts/check_chimes.mjs",
+    "transfer": "node unreal/GreatHallNY/Scripts/extract.mjs && node tools/weather.mjs",
+    "score": "node tools/py.mjs threejs/great-hall-ny/previz/score.py",
+    "previz": "node threejs/great-hall-ny/previz/capture.mjs",
+    "prepare:hall": "npm run motion && npm run clearance && npm run transfer && npm run score",
+    "verify": "node tools/verify.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "vite": "^8.4.3"
+  }
+}

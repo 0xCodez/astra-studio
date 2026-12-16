@@ -1,0 +1,33 @@
+{
+  "sample": "480x270 full-range luma",
+  "unique": 1728,
+  "duration": 36.0,
+  "frameDifference": {
+    "min": 1.35991,
+    "p01": 1.78132,
+    "median": 11.72192,
+    "p99": 28.0751,
+    "max": 30.85975
+  },
+  "luma": {
+    "min": 29.64897,
+    "p01": 30.97977,
+    "median": 49.93981,
+    "p99": 78.38687,
+    "max": 78.69046
+  },
+  "edgeMeansMin": [
+    9.275,
+    13.4125,
+    8.674074074074074,
+    8.537037037037036
+  ],
+  "nearWhiteFraction": {
+    "min": 0.0,
+    "p01": 0.0,
+    "median": 0.0,
+    "p99": 0.0,
+    "max": 0.0
+  },
+  "largestStepAtFrame": 1011
+}

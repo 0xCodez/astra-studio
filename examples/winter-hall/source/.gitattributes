@@ -1,0 +1,5 @@
+*.uasset binary
+*.umap binary
+*.blend binary
+*.png binary
+*.glb binary

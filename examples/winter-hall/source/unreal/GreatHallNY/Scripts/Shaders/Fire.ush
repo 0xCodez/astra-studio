@@ -1,0 +1,54 @@
+// Entry fragment on a closed box. March in local space using an anisotropic
+// scale, hence the tongues keep their depth when viewed from the side.
+// ObjectXY and ObjectZSeed.x are the hit. WearRG and WearExtra.x are size.
+// ObjectZSeed.y is a source ID. WearExtra.y is the lateral log count.
+float3 hit = float3(ObjectXY,ObjectZSeed.x);
+float3 extent = float3(WearRG,WearExtra.x);
+float3 ray = normalize((WorldCM-EyeCM)/extent);
+float3 ends = (.5*sign(ray)-hit)/(ray+1.e-7);
+float span = min(ends.x,min(ends.y,ends.z));
+if(span<.00001) { DensityOut=0.; return float3(0.,0.,0.); }
+float id = ObjectZSeed.y;
+float rows = WearExtra.y;
+float clockTime = t+id*4.416;
+float pitch = .92+.064*sin(clockTime*6.7)+.03*cos(clockTime*11.3);
+const int steps = 42;
+float ds=span/float(steps);
+float3 location=hit+ray*ds*.5;
+float3 power=0.;
+float transmission=1.;
+#define HEAT(P) (dot(Texture2DSampleLevel(Weather,WeatherSampler,(P).xz*.166+(P).y*float2(.112,.025),0.),float4(.42,.221,.046,.013))+dot(Texture2DSampleLevel(Weather,WeatherSampler,(P).yz*.125-(P).x*float2(.29,.017),0.),float4(.19,.085,.022,.003)))
+[loop] for(int j=0;j<steps;j++) {
+  float3 p=location;
+  float height=p.z+.5;
+  float advect=clockTime*1.13;
+  float3 loc=float3(p.x*rows,p.y,height);
+  float3 turbo=float3(loc.x*1.07,loc.y*.64,loc.z-advect*.72);
+  float twist=HEAT(turbo)-.5;
+  p.x+=(.095+.38*height)*twist+.024*sin(clockTime*3.74+height*9.3+id);
+  p.y+=.071*height*sin(clockTime*3.32+loc.x*2.)+.054*twist;
+  float3 rolling=float3(p.x*rows*1.7,p.y*.92,height*1.68-advect);
+  float3 finer=rolling*float3(2.32,1.59,2.32)-float3(.1,.33,advect*.26);
+  float flame=HEAT(rolling+twist*.55);
+  float tongues=HEAT(finer);
+  float swerve=6.283185*(p.x*rows*1.29+twist*.39+.046*sin(clockTime*4.51+id));
+  float jets=.195*cos(swerve)+.113*sin(swerve*1.91-advect*3.);
+  float radial=length(p.xy*float2(1.76,3.41));
+  float body=.6-.82*radial-height*(1.02+.39*height)/pitch;
+  float fuel=body+jets+(flame-.5)*1.62+(tongues-.5)*.95+twist*.29;
+  float edge=1.-smoothstep(.375,.5,max(abs(location.x),abs(location.y)));
+  float root=smoothstep(.004,.068,height)*(1.-smoothstep(.72,.98,height));
+  float temp=saturate(1.42*fuel+.38*tongues-.076);
+  float sheet=.23+.77*exp(-150.*(fuel-.31)*(fuel-.31));
+  float gas=smoothstep(.0,.104,fuel)*edge*root*sheet;
+  float smoke=(.1+.22*height*height)*smoothstep(.46,.77,flame)*edge*(1.-smoothstep(.12,.39,radial*.5));
+  float extinction=1.-exp(-ds*(gas*2.7+smoke*1.61));
+  float3 colour=lerp(fireTone*float3(1.,.35,.12),warm*float3(1.,.91,.62),smoothstep(.1,.92,temp));
+  colour=lerp(colour,glint,.27*smoothstep(.84,1.,temp));
+  power+=transmission*edge*root*ds*(colour*gas*(6.7+25.*temp*temp)+fireTone*.61*smoke*(1.-height));
+  transmission*=1.-extinction;
+  location+=ray*ds;
+}
+#undef HEAT
+DensityOut=1.-transmission;
+return power*(.86+.14*energy);

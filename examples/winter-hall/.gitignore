@@ -1,0 +1,4 @@
+# Local screenshots produced by the probe exercise
+media/*.first.jpg
+media/*.last.jpg
+.DS_Store

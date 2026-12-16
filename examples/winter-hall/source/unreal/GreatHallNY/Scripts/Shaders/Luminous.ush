@@ -1,0 +1,47 @@
+// Windows contain world-space lead came and three layers of falling snow.
+// The parallax is a function of the camera ray through each pane.
+float3 result=0;
+#if defined(HALL_WINDOW)
+  bool side=abs(p.y)>6.;
+  float2 pane=side?p.xz:p.yz;
+  float2 wind=side?v.xz:v.yz;
+  float2 sky=pane-2.4*wind;
+  float2 diagonal=float2(.866*pane.x-.5*pane.y,.866*pane.x+.5*pane.y)*3.2;
+  float id=f.cell(floor(diagonal));
+  float2 seam=abs(frac(diagonal+.5)-.5);
+  float lead=max(f.seam(seam.x,.027),f.seam(seam.y,.027));
+  float shade=.26+.41*id+.28*GRAIN(.32*pane);
+  float winter=smoothstep(-1.,14.,sky.y+.75*GRAIN(sky*.13));
+  float3 skyColor=lerp(cold*.79,navy*.65,winter);
+  float mist=GRAIN(sky*.058+float2(.0007*t,0.));
+  skyColor+=cold*(.09+.34*mist);
+  float snow=0.;
+  [unroll] for(int i=1;i<=3;i++) {
+    float layer=float(i);
+    float2 lattice=(pane-wind*layer*1.82)*(5.2+layer*1.29)+float2(t*.48,t*(1.48+.26*layer));
+    float2 drift=floor(lattice);
+    float2 d=frac(lattice)-.5-.73*(float2(f.cell(drift),f.cell(drift+8.))-.5);
+    float size=.043+min(.18,length(fwidth(lattice))*.21);
+    snow+=exp(-dot(d,d)/(size*size))*step(.81,f.cell(drift+4.73))*.072/size;
+  }
+  float3 frost=skyColor*shade+glint*snow;
+  frost=lerp(frost,cold*float3(.58,.5,.89),step(.926,id)*.52);
+  result=(frost*(1.-.76*lead)+.018*glint)*(.72+.28*energy)*(side?.38:.51);
+#elif defined(HALL_FLAME)
+  float height=objectP.z/.038;
+  float3 gas=lerp(fireTone,warm,smoothstep(.04,.55,height));
+  gas=lerp(gas,glint,smoothstep(.37,.88,height)*.49);
+  result=gas*Power*energy*f.pulse(t,variation*77.)*(.64+.36*abs(dot(v,n)));
+#elif defined(HALL_LIGHT)
+  float pulse=exp(-3.25*pow(abs(p.z-wave),2.))*smoothstep(33.,35.,p.x);
+  result=Pigment.rgb*Power*energy*(1.+2.65*pulse)*(.89+.11*cos(3.5*t+dot(p,float3(7.,4.,9.))));
+#elif defined(HALL_LANTERN)
+  float axis=abs(objectP.z);
+  float angle=atan2(objectP.x,objectP.y);
+  float flute=.78+.22*sin(angle*32.);
+  float wick=flute*(.08+1.1*exp(-19.*axis*axis));
+  result=lerp(Pigment.rgb,glint,.17*wick)*Power*wick*f.pulse(t,p.x)*energy;
+#endif
+#undef WEATHER
+#undef GRAIN
+return max(0.,result);

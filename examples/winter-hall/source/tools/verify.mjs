@@ -1,0 +1,26 @@
+// Run after npm run prepare:hall. These are checks on this specific example.
+import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
+const read = path => JSON.parse(readFileSync(path,'utf8'));
+const hall = 'renders/great-hall-ny/hall/';
+const camera = read('assets/great-hall-ny/camera_path_smooth.json');
+const motion = read(hall+'qa/motion.json');
+const checks = read(hall+'qa/checks.json');
+const bells = read(hall+'qa/chimes.json');
+const geometry = read(hall+'build/scene.json');
+const sound = read('renders/great-hall-ny/previz/score.json');
+const scoreSeconds = sound.frames / sound.sample_rate;
+assert.equal(camera.frames.length, camera.fps * scoreSeconds);
+assert.equal(camera.fps,48);
+assert.equal(scoreSeconds,36);
+assert.equal(sound.bells.length,12);
+assert.deepEqual(sound.bells.map(f=>f/24),Array.from({length:12},(_,i)=>17+i));
+assert.ok(checks.opening.minimumLandmarkMargin>0);
+assert.ok(bells.allSolidsAndCandlesMin>=.4);
+assert.equal(geometry.metrics.total,3920737);
+assert.ok(geometry.meshes.length>100);
+assert.ok(statSync(hall+'build/T_Weather.png').size>0);
+assert.ok(motion.B.angularAccDegSec2.peak < .2*motion.A4.angularAccDegSec2.peak);
+assert.ok(motion.B.jerkMetresSec3.rms < .11*motion.A4.jerkMetresSec3.rms);
+assert.ok(camera.frames.every((pose,i)=>pose.frame===i && pose.position.every(Number.isFinite)));
+console.log('PASS · 1728 poses, 36 s of audio, 12 strikes, visible opening, safe clearance, complete geometry and smoother motion.');

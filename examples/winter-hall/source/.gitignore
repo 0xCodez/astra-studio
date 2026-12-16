@@ -1,0 +1,28 @@
+node_modules/
+dist/
+renders/
+.DS_Store
+
+# Unreal
+unreal/*/Saved/
+unreal/*/Intermediate/
+unreal/*/DerivedDataCache/
+unreal/*/Binaries/
+
+# Debug scenes
+blender/**/_debug*.blend
+*.blend1
+__pycache__/
+*.pyc
+
+# Local configuration and environments
+.venv/
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Generated shot data
+assets/great-hall-ny/camera_path*.json
+assets/great-hall-ny/fbx/MANIFEST.md
+unreal/GreatHallNY/Content/

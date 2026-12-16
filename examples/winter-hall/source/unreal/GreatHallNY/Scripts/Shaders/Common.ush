@@ -1,0 +1,35 @@
+// Local functions deliberately take explicit arguments to work on Metal.
+struct FSolstice {
+  float cell(float2 p) {
+    float3 q=frac(p.xyx*float3(.1031,.103,.0973));
+    q+=dot(q,q.yzx+33.33);
+    return frac((q.x+q.y)*q.z);
+  }
+  float seam(float s,float w) {
+    float aa=max(fwidth(s)*.65,.0004);
+    return (1.0-smoothstep(w-aa,w+aa,abs(s)))*min(1.0,2.0*w/aa);
+  }
+  float3 relief(float3 normal, float3 p, float height) {
+    float3 dx=ddx(p),dy=ddy(p);
+    float3 r1=cross(dy,normal),r2=cross(normal,dx);
+    float det=dot(dx,r1);
+    float3 gradient=ddx(height)*r1+ddy(height)*r2;
+    return normalize(normal-sign(det)*gradient/max(1.e-9,abs(det)));
+  }
+  float modp(float v,float period) { return frac(v/period)*period; }
+  float pulse(float stamp,float phase) {
+    return 1.+.055*sin(13.2*stamp+phase)+.041*sin(22.8*stamp+phase*1.72)+.025*cos(stamp*37.+phase*.4);
+  }
+};
+FSolstice f;
+#define WEATHER(U) Texture2DSample(Weather,WeatherSampler,U)
+#define GRAIN(U) dot(WEATHER(U),float4(.48,.28,.16,.08))
+// Input positions from UE are in centimetres. Pattern is Blender UV0.
+// ObjectXY and ObjectZSeed encode the local position and a per-instance phase.
+float3 p = WorldCM*.01;
+float3 v = normalize(EyeCM-WorldCM);
+float3 n = normalize(Parameters.TangentToWorld[2]);
+n *= dot(n,v)<0.0 ? -1.0 : 1.0;
+float3 objectP = float3(ObjectXY,ObjectZSeed.x);
+float variation = ObjectZSeed.y;
+float3 wear = float3(WearRG,WearExtra.x);

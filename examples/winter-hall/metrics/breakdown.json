@@ -1,0 +1,45 @@
+{
+  "file": "breakdown.mp4",
+  "format": "mov,mp4,m4a,3gp,3g2,mj2",
+  "duration": 23,
+  "size": 37652810,
+  "video": {
+    "codec": "h264",
+    "width": 1280,
+    "height": 720,
+    "pixFmt": "yuv420p",
+    "fps": 24,
+    "rFps": 24,
+    "frames": 552,
+    "duration": 23,
+    "bitrate": 13094035
+  },
+  "audio": null,
+  "checks": [
+    {
+      "ok": true,
+      "text": "has a video stream"
+    },
+    {
+      "ok": true,
+      "text": "frame count 552 \u2248 duration \u00d7 fps (552)"
+    },
+    {
+      "ok": true,
+      "text": "even dimensions 1280x720"
+    },
+    {
+      "ok": true,
+      "text": "constant frame rate (r 24.000 / avg 24.000)"
+    },
+    {
+      "ok": true,
+      "text": "fps 24.000 = 24"
+    },
+    {
+      "ok": true,
+      "text": "size 1280x720 = 1280x720"
+    }
+  ],
+  "pass": true
+}
