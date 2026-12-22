@@ -36,5 +36,6 @@ export function createTitle(text, {
   const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
   const aspect = canvas.width / canvas.height;
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(worldHeight * aspect, worldHeight), material);
+  mesh.userData.pass = 'keep'; // breakdown passes (shared/passes.js) keep titles readable
   return { mesh, material, setOpacity: k => { material.opacity = k; } };
 }

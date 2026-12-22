@@ -14,3 +14,17 @@ blender/**/_debug*.blend
 *.blend1
 __pycache__/
 *.pyc
+
+# Local configuration and environments
+.venv/
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Private project inputs and sealed transfers
+*.cms
+*.pem
+*.p12
+*.pfx
+*.key

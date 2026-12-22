@@ -1,11 +1,16 @@
 // Shot runtime contract: fixed 1280×720 canvas, ?t=<seconds> freezes a frame,
 // window.__frameReady tells the screenshot/video tools that a frame is on screen.
+// ?pass=clay|wire renders a breakdown pass (see passes.js); without it nothing changes.
 
 import * as THREE from 'three';
 import { TOKENS } from './tokens.js';
+import { requestedPass, createPassRender } from './passes.js';
 
 export const WIDTH = 1280;
 export const HEIGHT = 720;
+
+// The stage of this page, so run() can wrap the shot's render() for breakdown passes.
+let activeStage = null;
 
 export function createStage({ fov = 40, near = 0.1, far = 200, background = TOKENS.color.bg } = {}) {
   const renderer = new THREE.WebGLRenderer({
@@ -26,6 +31,7 @@ export function createStage({ fov = 40, near = 0.1, far = 200, background = TOKE
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(background);
   const camera = new THREE.PerspectiveCamera(fov, WIDTH / HEIGHT, near, far);
+  activeStage = { renderer, scene, camera };
 
   return { renderer, scene, camera, width: WIDTH, height: HEIGHT };
 }
@@ -38,8 +44,14 @@ export function frozenTime() {
 
 // Drives the shot. update(t) sets scene state for time t; render() draws it.
 // Realtime: loops 0..duration. Frozen (?t=): renders exactly one frame.
-export function run({ duration, update, render }) {
+// ?pass=clay|wire replaces render() with a breakdown pass of the stage scene (see passes.js);
+// passCamera overrides the stage camera for shots that render through another camera.
+export function run({ duration, update, render: renderShot, passCamera = null }) {
   const frozen = frozenTime();
+  const pass = requestedPass();
+  const render = pass && activeStage
+    ? createPassRender({ pass, ...activeStage, camera: passCamera ?? activeStage.camera })
+    : renderShot;
   let startMs = null;
 
   const frame = nowMs => {

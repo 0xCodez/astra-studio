@@ -22,7 +22,7 @@ const docs = join('projects', project);
 if (!existsSync(docs)) {
   cpSync(join('projects', '_template'), docs, { recursive: true });
   fill(docs);
-  console.log(`created ${docs}/ (BRIEF, STORYBOARD, DECISIONS)`);
+  console.log(`created ${docs}/ (${readdirSync(docs).join(', ')})`);
 }
 
 const code = join('threejs', project, shot);

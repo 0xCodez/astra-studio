@@ -3,3 +3,11 @@
 *.blend binary
 *.png binary
 *.glb binary
+*.jpg binary
+*.mp4 binary
+*.pdf binary
+*.zip binary
+studio/atlas/compare.html -diff
+studio/install/Astra-Studio.md linguist-generated
+studio/install/Astra-Studio-Starter.zip linguist-generated
+studio/atlas/compare.html linguist-generated
