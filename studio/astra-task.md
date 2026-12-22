@@ -1,43 +1,77 @@
-# Lead artist assignment
+# Задание ведущему автору
 
-Fill in the common section and exactly one production mode. Include the revision cycle and delivery requirements. Use the project path on the executing machine. For a remote target, set its project and environment through the host. Check that the intended provider and model are available.
+Подставь входные данные, выбери нужный режим и приложи критерии проверки. В T3
+[назначение ведущего](research.md) — GPT-6.3 Astra с режимом Persistent. Для нескольких
+моделлеров назначь каждому собственный набор файлов. Ведущий отвечает за конечную сборку.
 
-## Common section
+## Входные данные
 
-Work in `<REPO>`. Read `AGENTS.md`, `projects/{PROJECT}/BRIEF.md` and the `{SHOT}` section of `projects/{PROJECT}/STORYBOARD.md`. Follow its frame grid, **DONE WHEN** and **DO NOT** items. Use port `{PORT}` and leave other artists' files alone.
+Проект {PROJECT}, шот {SHOT}, режим {MODE}, движок {ENGINE}, папки {FILES}.
+Бриф и монтаж в `projects/{PROJECT}/BRIEF.md` и `STORYBOARD.md`.
+Утверждено пользователем — {LOCKED}. Изменять можно — {OPEN}. Активные модули —
+{ACTIVE_MODULES}. Камера, масштаб, единицы и частота — {CAMERA}. ID из
+`projects/{PROJECT}/REFERENCES.md` — {REFERENCE_IDS}. Ноты пользователя — {NOTES}.
+При продолжении передай рабочую версию и результаты последней проверки. Не требуй повторного ввода идеи.
 
-Own the framing, movement, materials, light, sound and export specified below. Build real geometry and animation. Use only the approved local assets. Compute all state from time, use seeded randomness and preserve deterministic capture. Define named beats in `TIMELINE`. Keep the camera, material response and silhouette convincing from every requested view.
+Ты строишь все модели, включая персонажей, сложные меши Blender и окружение.
+Прочитай `AGENTS.md`, Astra Detail и переданные карточки физики и костюма.
+Найди наглядный образец в библиотеке студии. Обязательно поищи в сети реальные материалы
+и устройство деталей своей части [по правилам поиска](../.claude/skills/astra-detail/references/research.md).
+Открой изображения. Выбери крупные признаки формы, затем опору, контакт и отклик среды,
+затем свет, швы и износ. Зафиксируй, как отличаются функции и силуэты похожих объектов.
+Все сцены и эффекты создавай кодом. Примеры служат для изучения.
 
-## FIRST-CUT · Part A
+## FIRST-CUT
 
-Block the scene in physical units. Lock duration, aspect, lens, shot direction, focus changes, beat timing and the first and last frames. Supply a low-cost animatic, neutral-material stills from the hardest angles and a phone check. Verify camera clearance, ground contact, horizon, reflections and the loop seam where applicable. Give a short list of independent layers and their interfaces. Stop at the camera checkpoint when approval is outstanding.
+**Ход А.** Зафиксируй ракурс, метры, длительность, сетку кадров и активные файлы.
+Сравни нейтральный вид и силуэты с рабочей камеры, горизонт, опору и просветы.
+Проверь мобильный размер, постановку самого трудного действия и петлю, если она нужна.
+Верни аниматик, ключевой ракурс и план разделения труда. Если поручен только ход А,
+верни результат координатору. Когда поручен полный ролик, продолжай по брифу.
 
-## FIRST-CUT · Part B
-
-Apply the owner's exact notes to the approved camera. Build and integrate the full scene. Add material variation and marks of use where the camera can see them. Anchor practical lights and atmospheric effects to actual geometry. Tie procedural or documented CC0 audio cues to motion. Render the movie and provide the review set.
+**Ход Б.** Собери слои. Сделай короткую пробу движения с рабочей скоростью и звуком.
+Зафиксируй позиции до действия, на пике, при затухании и у границ склейки. Проверь,
+что влияние движения видно на фоне и в материале. Сведи синтез или CC0.
+Для рига, конвертации, переноса и MRQ уточни узкую задачу Opus через координатора.
+Ведущий проверяет совпадение в сборке и отвечает за финал.
 
 ## LAYER
 
-Own `{LAYER}` in `{FOLDER}`. Respect the shared units, seed, camera, palette and frame grid. Specify the entry point, parameters, asset paths, bounds and any integration cost. Supply an isolated preview and one integrated test. Leave shared integration files to the lead.
+Выполни только {LAYER} по интерфейсу {LAYER_CONTRACT}. Уточни оси, способ вычисления
+позы от времени, опоры, точку передачи воздействия и приоритет видимой стороны.
+Редактируй только свои файлы. В Three.js отдельный порт {PORT}, свой каталог в
+`threejs/{PROJECT}/{SHOT}/layers/`. В Blender работай в назначенном модуле.
+Передай точку входа, размеры, ссылки, изолированную пробу и ограничения ведущему.
 
 ## BUILD
 
-Deliver shot `{SHOT}` using `{ENGINE}`. Match the signed-off visual direction. Verify the entry and exit poses against neighbouring shots. Capture each acceptance timestamp, then every half second, with extra samples around transitions.
+Собери шот из раскадровки. Укажи, как он входит в монтаж и выходит из него.
+Сверь именованные ракурсы, физическую связность и освещение со смежными планами.
+Проверь, какой модуль реально загружает сцена, особенно когда эскиз заменили новым объектом.
 
 ## STYLE-FRAMES
 
-Develop three visually distinct treatments of the same key moment. Hold framing, time and subject size constant. State how lighting, material response, atmosphere and colour affect legibility and cost. Return one comparable frame per direction.
+Покажи три варианта ключевого кадра с разной композицией, светом и формой, когда
+стилистика открыта. Сформулируй, что выиграет и чем рискует каждый вариант.
+Не меняй одобренные элементы. Если требуется выбор, оставь варианты координатору.
 
-## AAA-PASS
+## AAA-PASS и FIX
 
-Reopen the existing scene with the human notes, review findings and three strengths to protect. Address every severity 1 and 2 issue. Replace rough surfaces and silhouettes, refine contact shadows and highlights, tighten motion, improve prop scale and bring audio events onto the action. Preserve approved timings, continuity and loop seams. Compare matched before/after frames at delivery size and phone size. Make a more ambitious change only if it supports the brief.
+Второй проход начинает самое заметное расхождение с брифом. Для целевой правки
+используй находки {FINDINGS}, приоритет 1–2, сохрани {KEEP}. Если не работает силуэт,
+переосмысли основные массы и промежутки до отделки. Перепроверь тем же ракурсом,
+светом, масштабом и временем. Не меняй согласованную сетку и шов петли.
 
-## FIX
+## Проверка и ответ
 
-Resolve the assigned findings without disturbing accepted work. State the evidence for each change. Capture the same angles and surrounding frames. For an image-preserving code change require SSIM ≥ 0.99 on every pair.
-
-## Revision cycle and return
-
-Render, inspect, revise and verify. Treat logs and frames as separate evidence. Use `?t=` and the shared studio tools for Three.js. Work in the background for long renders, check progress and keep previews within 1000 px. Coordinate with the producer before changing scope, spending money, deleting files, committing or publishing.
-
-Return changed files, the master or requested layer, representative stills, contact sheet, breakdown, probe results and any unresolved issues. Include render time, fps or milliseconds per frame and separate **Measured** from **Visual review**. Record tools, licences and audio sources. Stop your development server.
+- Открой кадры из сборки. Для Three.js используй stage, токены, детерминированный
+  таймлайн и `npm run shot`. Для Blender и UE снимай через их движки. Везде
+  смотри JPEG до 1000 px, возьми фрагменты 1:1 на краях и в центре. Учитывай `phone`,
+  `loopcheck` при петле, `probe` на мастере и разбор final → clay → wire.
+- Для каждой существенной карточки укажи ID, что принято либо отклонено и почему,
+  файл, кадр и статус. Вычисленная поза, увиденный рендер и проверенный MP4 —
+  разные доказательства. Отдели измерения от визуальной и слуховой оценки.
+- Верни пути к результатам, актуальную версию, заметки о сильных местах, ограничениях,
+  изменённых файлах и времени рендера. Отдай координатору материалы для проверки.
+  Останови свои серверы. Не публикуй, не удаляй файлы, не запускай платные операции
+  и не создавай коммиты без действующего разрешения.

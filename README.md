@@ -1,143 +1,100 @@
 # Astra Studio
 
-**A code-first studio for motion design, cinematics and playable 3D worlds.** Build a shot in Three.js, bring in Blender assets, or finish in Unreal Engine. The same folder structure carries the brief, camera, sound, review and deliverables.
+**Build a shot from one brief.** A code-first studio for 3D films, motion design and games. Learn from real production frames, open a model, then check your own scene in motion.
 
-[Install](#install) · [First shot](#first-shot) · [Studio layout](#studio-layout) · [Agents](#agents) · [Engines](#engines) · [Review](#review) · [Help](#help)
+[**Get the starter ↓**](https://github.com/0xCodez/astra-studio/raw/refs/heads/main/studio/install/Astra-Studio-Starter.zip)  ·  [Give an assistant the field guide ↓](studio/atlas/Astra-Field-Guide.pdf?raw=true)  ·  [Start in English](START-HERE.md)  ·  [Начать на русском](START-HERE.ru.md)
 
-## Install
+[![Aureole flying above the reef, the opening shot of Skyfleet](studio/atlas/frames/aureole.jpg)](studio/atlas/README.md#lagoon)
 
-The starter has the same 70 files whether you clone the `starter` branch, extract the ZIP or unpack the single Markdown edition. Preserve the hidden `.claude` folder. Use a new directory for each installation. Open a terminal **beside `package.json`**.
+*Aureole over Pelagos · Skyfleet · 00:02*  /  [Compare seven shots offline ↓](studio/atlas/compare.html?raw=true)  ·  [Explore all 15 studies](studio/atlas/README.md)
 
-| Dependency | Purpose | Check |
-| --- | --- | --- |
-| [Node.js 24 with npm](https://nodejs.org/en/download) | Local development and capture | `node -v` and `npm -v` |
-| [FFmpeg](https://ffmpeg.org/download.html) with libx264, AAC and ffprobe | Video encoding and inspection | `ffmpeg -version` and `ffprobe -version` |
-| [Python 3.10+](https://www.python.org/downloads/) | Optional audio and type rendering | `python3 --version` or `py -3 --version` |
-| [Blender](https://www.blender.org/download/) and [Unreal Engine](https://www.unrealengine.com/en-US/download) | Optional modeling, animation and real-time finishing | [Engine setup](#engines) |
+## Bring a scene
 
-Install the pinned JavaScript dependencies and Chromium. The initial downloads need an internet connection.
+> Track a wooden boat out of a shadowed gorge. One paddle stroke catches the sun. Keep the camera at water level for five seconds. Use only natural sounds.
+
+In a chat, attach the [20-page PDF](studio/atlas/Astra-Field-Guide.pdf?raw=true) and add your sentence. For a text-only reader, paste [the short brief](START-HERE.md). In a coding workspace, open the [starter branch](https://github.com/0xCodez/astra-studio/tree/starter) and give your assistant the same request. The two routes share the same examples and tests. Actual rendering needs an environment that can run code.
+
+| Start with the hull | Watch the contact | Check the wake |
+|:---:|:---:|:---:|
+| [![A loaded skiff with a layered timber hull](studio/atlas/frames/skiff.jpg)](studio/atlas/README.md#skiff) | [![The paddle at the side of the boat](studio/atlas/frames/paddle.jpg)](studio/atlas/clips/blade.mp4?raw=true) | [![The wake trailing away from the skiff](studio/atlas/frames/wake.jpg)](studio/atlas/README.md#stroke) |
+| [Planks and ribs](studio/atlas/lab/surfaces.py) | [Play 3 s with sound](studio/atlas/clips/blade.mp4?raw=true) | [Water and timing](studio/atlas/README.md#stroke) |
+
+The studio starts with one real wide view, one construction detail and one movement to verify. For the boat, inspect the ribs beneath the gunwale, fit the paddler's reach, then put the first ripple at the blade. If the water reacts early, fix contact before adjusting the colour.
+
+## SLOP / WOW · A shape is a decision
+
+| First study · rejected | Finished shot · selected |
+|:---|:---|
+| [![The early orange Atlas with a raised bubble and a rounded bow](studio/atlas/frames/atlas-early.jpg)](studio/atlas/frames/atlas-early.jpg) | [![Atlas with a recessed bridge, angled shoulders and separated pods](studio/atlas/frames/atlas.jpg)](studio/atlas/frames/atlas.jpg) |
+| The dome sits on a single soft volume. The escorts repeat the same outline. | The windscreen follows a stepped deck. Light passes between pods and shoulders. The escorts have different jobs. |
+
+Try hiding the colour and shrinking the frame to phone size. Do the bow, bridge and tool pods remain distinct? That is the test to run **before** spending time on paint.
+
+These labels capture one art-direction decision. Opus 5.5 built the first Atlas. Opus 5.6 implemented the revised geometry under GPT-6.3 Astra’s direction. Astra assembled the finished shot. Several design, camera and lighting decisions changed together. [Production notes](studio/atlas/CREDITS.md#skyfleet)
+
+## Inspect the models
+
+| Atlas  /  Skyfleet | River skiff  /  Jade Passage |
+|:---:|:---:|
+| [![The exported Atlas under neutral lights](studio/atlas/frames/atlas-model.jpg)](studio/atlas/models/atlas.glb?raw=true) | [![Unloaded skiff showing the framing inside](studio/atlas/frames/skiff-model.jpg)](studio/atlas/models/skiff.glb?raw=true) |
+| [Download GLB ↓](studio/atlas/models/atlas.glb?raw=true) · 268,260 triangles | [Download GLB ↓](studio/atlas/models/skiff.glb?raw=true) · 99,806 triangles |
+
+**Rotate the models without Blender.** From the full starter run `npm ci`, then `npm run models`. Open `renders/studies/models.html` locally in a WebGL 2 browser. Switch between finish, clay, wire and a separate film frame. The file embeds both models for offline use. For an editable session use `npm run dev`.
+
+Both static teaching models were imported back into Blender for these views. Inspect them from above or from the working angle using [the included script](studio/atlas/lab/README.md). The exports simplify film shaders and omit the rigs.
+
+## Make the world respond
+
+| Water | Fields | Snow and rock |
+|:---|:---|:---|
+| [![Swell hitting offshore rocks](studio/atlas/frames/petrel.jpg)](studio/atlas/README.md#surf) | [![Low flight over windblown grass and poppies](studio/atlas/frames/solace.jpg)](studio/atlas/README.md#field) | [![Wind-scoured ridges above a glacier](studio/atlas/frames/kestrel.jpg)](studio/atlas/README.md#ice) |
+| [Play the breaker](studio/atlas/clips/breaker.mp4?raw=true) · Watch the foam linger. | [Play the flyby](studio/atlas/clips/thrust.mp4?raw=true) · Track the gust and the shadow separately. | [Sample the relief](studio/atlas/lab/relief.py) · Trace a connected gully. |
+
+| Sandstone | Paint | People and scale |
+|:---|:---|:---|
+| [![The cliff and talus behind Meridian](studio/atlas/frames/meridian.jpg)](studio/atlas/README.md#canyon) | [![Service panels and a worn cockpit rim](studio/atlas/frames/enamel.jpg)](studio/atlas/README.md#paint) | [![A small traveller beneath a giant skeleton](studio/atlas/frames/scale.jpg)](studio/atlas/README.md#scale) |
+| [Break repeating strata](studio/atlas/README.md#canyon) | [Place wear at contact](studio/atlas/README.md#paint) | [Test a silhouette](studio/atlas/README.md#wardrobe) |
+
+The [source walkthrough](studio/atlas/SOURCING.md) follows real references into geometry, materials and tests. The library includes early failures, remaining flaws and code small enough to change. External photographs stay outside the renders.
+
+## Run it locally
+
+```sh
+git clone --branch starter --single-branch https://github.com/0xCodez/astra-studio.git
+cd astra-studio
+node tools/check-studio.mjs
+node tools/study.mjs "wooden boat and paddle" --out river --media
+```
+
+Open `renders/studies/river/READ.md`. These commands need Git and Node.js 24. The two Node tools work offline, without installing packages. The selected pack includes the relevant frames, source links, tests, code and available models or clips. Use a fresh name for each pack.
+
+For a small **PDF tailored to your brief**, run `npm ci` and `npx playwright install chromium` once. Then use a single command.
+
+```sh
+npm run study -- "A gust crosses a poppy field beside the sea under snow-covered peaks" --out coast --pdf
+```
+
+Attach `renders/studies/coast/Studio.pdf` to a compatible chat. It includes the exact brief, the selected frames and what to check. The generator works offline after installation and makes no uploads. Review the brief before sharing it.
+
+For a local five-second pipeline test, install FFmpeg with ffprobe, then run the following from the same folder.
 
 ```sh
 npm ci
 npx playwright install chromium
-```
-
-For a silent first clip you can skip to [the test](#test). For sound, add NumPy. The requirements below also install Pillow and FontTools for kinetic type.
-
-**macOS or Linux**
-
-```sh
-python3 -m venv .venv
-export PYTHON="$PWD/.venv/bin/python"
-"$PYTHON" -m pip install -r python/kinetic/requirements.txt
-```
-
-**Windows PowerShell**
-
-```powershell
-py -3 -m venv .venv
-$env:PYTHON = (Resolve-Path .\.venv\Scripts\python.exe).Path
-& $env:PYTHON -m pip install -r python/kinetic/requirements.txt
-```
-
-Set `PYTHON` again when you open a new terminal, or activate the environment.
-
-### Test
-
-```sh
 npm run smoke
 ```
 
-Open **`renders/_smoke/threejs/clip-sound.mp4`** for the five-second sample with audio, or `clip.mp4` for the silent version. Read `renders/_smoke/REPORT.md` for pass, skip and failure details. The test starts and stops its own server, exercises Blender if found and checks for an Unreal installation. It never launches Unreal.
+[Full setup and troubleshooting](https://github.com/0xCodez/astra-studio/blob/main/studio/install/SETUP.md) · [Single-file source kit](https://github.com/0xCodez/astra-studio/raw/refs/heads/main/studio/install/Astra-Studio.md) · [Checksums](https://github.com/0xCodez/astra-studio/blob/main/studio/install/SHA256SUMS)
 
-## First shot
+## How a brief becomes a film
 
-Create the project once. In terminal one, start the development server.
+1. **Direct.** Fix the subject, camera, action and length. Keep the user's selected view. Use [first cut](.claude/skills/first-cut/SKILL.md) for one film or [production](.claude/skills/produce-shot/SKILL.md) for a sequence with shared decisions.
+2. **Research.** The [reference scout](.claude/agents/reference-scout.md) finds real construction details. Opus 5.6 studies [motion and materials](.claude/agents/physics-researcher.md) and [characters, costume and style](.claude/agents/character-researcher.md). Each finding ends with a [test](studio/research.md).
+3. **Build.** GPT-6.3 Astra in Persistent mode owns modelling, art direction, environment, animation and assembly. Opus handles technical work such as rigs, conversions and pipeline tools. Use Three.js, Blender, Unreal or [Python type](python/kinetic/README.md).
+4. **Review.** Separate reviewers examine [form](.claude/agents/form-reviewer.md), [world](.claude/agents/world-reviewer.md) and [motion with sound](.claude/agents/motion-reviewer.md). Fable 5.2 directs and consolidates a blind [verdict](studio/review.md). Check the decoded export, including the first and last frames.
 
-```sh
-npm run new -- demo intro
-npm run dev -- --port 5201 --strictPort
-```
+The tools work independently of a provider. The named roles describe the studio setup. Access to models and engines is separate. A solo assistant can follow the same checklist and report a self-review. Photorealism still needs visual judgement in the target shot.
 
-Visit [the demo](http://localhost:5201/demo/intro/). Add `?t=1.5` to freeze the shot. Edit `threejs/demo/intro/main.js`. Define named beats in `TIMELINE`, use a fixed seed and derive the frame from time.
+[Studio rules](AGENTS.md) · [Role cards](.claude/agents/) · [Tools](tools/README.md) · [JSON catalogue](studio/atlas/index.json) · [Asset notes and credits](studio/atlas/CREDITS.md)
 
-In terminal two, from the same directory, inspect a few frames and render the shot.
-
-```sh
-npm run shot -- http://localhost:5201/demo/intro/ renders/demo/intro/frame 0 1.5 2.5 4.9
-npm run sheet -- renders/demo/sheet.png renders/demo/intro
-npm run video -- http://localhost:5201/demo/intro/ renders/demo/intro/shot.mp4 5 30
-npm run probe -- renders/demo/intro/shot.mp4 --expect-dur 5 --expect-fps 30 --expect-size 1280x720
-```
-
-With Python configured, draft a cue sheet. Edit its times and gains before mixing.
-
-```sh
-npm run cues -- from-timeline threejs/demo/intro/main.js --out projects/demo/cues.json
-npm run mix -- projects/demo/cues.json --out renders/demo/intro/mix.wav
-npm run mux -- renders/demo/intro/shot.mp4 renders/demo/intro/mix.wav renders/demo/intro/master.mp4
-npm run probe -- renders/demo/intro/master.mp4 --expect-dur 5 --expect-fps 30 --expect-size 1280x720
-npm run phone -- renders/demo/intro/master.mp4
-```
-
-Watch the master, inspect the edge frames and stop the server with Ctrl+C.
-
-## Studio layout
-
-```text
-astra-studio/
-├── AGENTS.md             Production rules and handoffs
-├── CLAUDE.md             Entry point for Claude Code
-├── .claude/              Role cards and two workflows
-├── projects/_template/   Brief, storyboard, decisions, prompts and credits
-├── studio/               Production task templates
-├── threejs/              Shot template, shared stage, tokens and timing
-├── blender/              Background rendering scripts
-├── unreal/               Workspace for your Unreal projects
-├── python/kinetic/       Kinetic type in wide and vertical formats
-├── assets/               Local meshes and textures
-├── tools/                Capture, sound, checks and breakdowns
-└── renders/              Generated output, excluded from version control
-```
-
-## Agents
-
-The command-line tools run independently of any AI provider. For agent-assisted work, point the host at [AGENTS.md](AGENTS.md). Claude Code can read [CLAUDE.md](CLAUDE.md), [.claude/agents](.claude/agents) and [.claude/skills](.claude/skills). Check the role cards' model aliases against your account. Change those aliases to available models as needed. No credentials, subscriptions, models or engines are bundled.
-
-| Role | Studio assignment | Output |
-| --- | --- | --- |
-| Director and reviewer | Fable 5.2 | Brief, musical grid and independent frame notes |
-| Lead | GPT-6.3 Astra | First cut, hero shots, animation, lighting and export |
-| Specialists | Opus 5.5 | Blender rigs, Unreal scenes and reusable tools |
-
-**One clip.** Use `/first-cut` in a compatible host. Agree on the idea, block the camera, check the animatic, finish the picture and sound, then review the actual frames.
-
-**Several shots.** Use `/produce-shot` when individual shots have separate owners. Share units, camera timing and color tokens. Handoff templates live in [studio/astra-task.md](studio/astra-task.md). These slash commands belong to the agent host. In a terminal use the npm commands above.
-
-## Engines
-
-- **Blender** · Put the executable on PATH or set `BLENDER` to its full path for smoke detection. With `blender` on PATH run `npm run blender:smoke`. Start from [the template](blender/_template.py). Export GLB into `assets/<project>/`.
-- **Unreal Engine** · Set `UE_ROOT` to the directory containing `Engine`. Create a project under `unreal/`. Enable Python Editor Script, Editor Scripting Utilities and Movie Render Queue for editor automation. Test the [experimental pass helper](tools/breakdown/README.md) on a copy. The starter includes the script and a workspace. Supply your own level and sequence.
-- **Python** · Follow [Kinetic typography](python/kinetic/README.md) to render the eight-second example in 16:9 and 9:16. Arial, Arial Bold and Arial Black are required.
-
-## Review
-
-1. Inspect the first frame, last frame, fastest movement and a phone-size sheet. Look for clipping, hidden silhouettes and collisions.
-2. For a loop, capture one extra frame. Compare it with frame zero, then omit it from the master. See [the loop test](tools/README.md#loop-test).
-3. Render the same camera in [final, clay and wireframe](tools/breakdown/README.md). Inspect the real-time composition against the clean passes.
-4. [Mix sound](tools/sound/README.md), play the exported clip and verify the decoded audio stream. Log what was measured separately from what was seen or heard.
-5. Collect the master, stills, breakdown, probe report and credits under `renders/<project>/delivery/`. Keep decisions, reviews and prompts under `projects/<project>/`.
-
-## Help
-
-| Symptom | Check |
-| --- | --- |
-| The install cannot find a lockfile | Change into the extracted folder containing `package-lock.json`. |
-| The browser executable is missing | Run `npx playwright install chromium` in the starter. |
-| The server port is busy | Use `npm run smoke -- --port 5298` or choose a new dev port and update the capture URLs. |
-| The shot times out | Check the URL, shader errors and `window.__frameReady` at a fixed time. |
-| Audio is skipped | Point `PYTHON` at the environment with NumPy and run `npm run synth -- list`. |
-| FFmpeg cannot encode | Check `ffmpeg -encoders` for libx264 and AAC, and make sure ffprobe is on PATH. |
-| A role alias is unavailable | Edit that role's front matter or use the instructions directly. |
-
-See [the tool index](tools/README.md) for all capture and validation commands.
+[Complete Winter Hall example and past work in the full repository](https://github.com/0xCodez/astra-studio#inside-winter-hall)

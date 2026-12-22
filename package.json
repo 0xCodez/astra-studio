@@ -5,6 +5,10 @@
   "scripts": {
     "dev": "vite threejs --bypass-lock",
     "new": "node tools/new-shot.mjs",
+    "observe": "node tools/observe.mjs",
+    "study": "node tools/study.mjs",
+    "models": "node tools/models.mjs",
+    "studio:check": "node tools/check-studio.mjs",
     "shot": "node tools/screenshot.mjs",
     "sheet": "node tools/contact-sheet.mjs",
     "video": "node tools/render-video.mjs",

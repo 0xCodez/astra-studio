@@ -1,34 +1,37 @@
-# Project brief · {{PROJECT}}
+# Бриф: {{PROJECT}}
 
-**In one sentence** · Describe what we see, what changes and what the audience should feel.
+## Цель (одно предложение)
 
-## 1. Subject and setting
+## Аудитория · что НЕ делаем
 
-Name the hero, the setting and the intended audience. List the visible objects and one specific sign of use on each. Mark the elements that must stay in frame.
+## 1. Сцена / мотив
+Место, главный силуэт и действие. Что уже одобрено, что можно менять?
+Чем различаются роли и масштабы? Как окружение реагирует на действие?
 
-## 2. Material contrast
+## 2. Контраст материалов
+Матовое · зеркальное · почему свет это показывает:
 
-Which surface absorbs light? Which reflects it? Describe the highlight or shadow that will make the contrast readable.
+## 3. Свет и атмосфера
+- Время суток, ключевой свет:
+- Градиент неба:
+- Практические источники и цветовая температура (K):
+- Дымка / туман:
+- Палитра: токены из `threejs/shared/tokens.js`. Новые цвета — только через `DECISIONS.md`.
 
-## 3. Light and atmosphere
+## 4. Камера
+- Высота (м), объектив (мм), движение:
+- Автоэкспозиция, дисторсия, зерно:
+- Длительность · fps · аспект: … с · 30 · 16:9 (рабочий 1280×720)
+- Луп: да/нет; N = сек × fps =
 
-- Time of day, key direction and sky gradient
-- Practical lights, colour temperature in kelvin, bounce and haze
-- Palette from `threejs/shared/tokens.js`. Explain extensions in `DECISIONS.md`.
+## 5. Процесс и планка
+- Движок: Three.js / Blender / UE
+- Названные ракурсы для проверки:
+- Примеры из библиотеки студии и новые источники в `REFERENCES.md`
+- Вопросы для физика по всем движениям и материалам
+- Если есть персонаж — анатомия, одежда, аксессуары и стиль
+- Рискованный момент и короткая проба на целевом носителе
+- Слои для параллельной работы (если нужны):
+- Сдача: мастер, стоп-кадры, разбор final → clay → wire, ffprobe-отчёт, `CREDITS.md`, `PROMPTS.md`.
 
-## 4. Camera
-
-- Eye height in metres, focal length in mm, focus target and camera path
-- Exposure, lens distortion and grain
-- Duration · frame rate · aspect ratio · working resolution
-- Loop · yes or no · N = seconds × fps
-
-## 5. Production and acceptance
-
-- Engine and required formats
-- Named views and references for comparison
-- Layers, owners and shared dependencies
-- What to avoid
-- Deliver a master, stills, a final → clay → wire breakdown, probe report, credits and prompt log.
-
-Build the actual scene. Use no placeholder art, pre-rendered backdrops or simulated gameplay. Measure and report performance.
+No placeholders, no pre-rendered backgrounds, no fake gameplay. Measure performance and report it.

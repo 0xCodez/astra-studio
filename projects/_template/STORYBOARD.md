@@ -1,18 +1,18 @@
-# Storyboard · {{PROJECT}}
+# Раскадровка: {{PROJECT}}
 
-## Timing
+## Сетка
+- BPM: … · размер 4/4 · fps: 30 → кадров на бит = fps × 60 / BPM = …
 
-BPM · time signature · fps · frames per beat = fps × 60 / BPM
+## Шот `{{SHOT}}`
+- Длительность / fps / кадры: … с · 30 · 0…N−1
+- Автор образа и всех моделей — Astra 6.3. Указать активные модули и технические задачи.
+- Утверждено пользователем / можно менять
+- ID источников, привязка к камере, действие и ожидаемая реакция
+- Отдельные проверки формы, среды, движения и звука (если применимы)
 
-## Shot `{{SHOT}}`
-
-- Duration · fps · frames 0…N−1
-- Owner · astra / blender-artist / unreal-engineer
-
-| Frame | What is visible | Key pose, camera and easing | Sound cue |
-| --- | --- | --- | --- |
+| Кадр | Что видно | Ключевая поза / движение · easing | Звук |
+|---|---|---|---|
 | 0 | | | |
 
-**DONE WHEN** · List the frame numbers, camera angles and visible evidence. For loops, include the F+N versus F test.
-
-**DO NOT** · List the constraints that must survive revisions.
+- DONE WHEN: кадры … с ракурсов … ; на них читается … (луп: loopcheck F+N против F)
+- DO NOT:

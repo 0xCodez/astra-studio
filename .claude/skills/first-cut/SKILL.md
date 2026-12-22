@@ -1,53 +1,57 @@
 ---
 name: first-cut
-description: Produce a single motion piece, cinematic or seamless loop from a brief through a reviewed master. One lead owns the look, animation, sound and export. Use produce-shot for independent shots.
+description: "Собирай один ролик или луп от короткого замысла до проверенного мастера. Для многошотовой работы с раздельной сборкой используй produce-shot."
 ---
 
-# /first-cut <project> <idea>
+# Первый монтаж
 
-Act as producer. Read `AGENTS.md`. Coordinate six stages, keep the human checkpoints and verify both the frames and the measurements. The lead owns the scene from blocking through delivery. Projects can move between workflows because their briefs, storyboards, decisions and reviews use the same format.
+Прочитай `AGENTS.md`. Координатор ведёт четыре показа — бриф, аниматик,
+первый монтаж и финал. Сохраняй решения и двигайся дальше, если работа понятна.
+Ждать нужно при явно запрошенном утверждении, расходах и остальных правилах
+остановки в проекте. Один запрос может охватывать весь фильм.
 
-## Roles and handoffs
+## Подготовка
 
-- The director writes the five-part brief and the musical grid. A separate reviewer receives the brief, board, code and renders without the author's name or prompt log.
-- Give the lead the relevant mode from `studio/astra-task.md`. Use the available Codex provider where configured. Continue with the same lead for revisions when the host supports it.
-- Assign Blender, Unreal or pipeline specialists only for a defined task. The lead integrates the output. Check the host's delegation rules first.
-- Assign a unique port to each concurrent artist starting at 5201. Leave 5173 for the operator. Record each assignment verbatim in `projects/<project>/PROMPTS.md`. Use the host's completion notifications.
-- Preserve the owner's exact notes at the brief, animatic, first cut and final checkpoints. Honour approvals already given.
+Выбери по брифу 1–3 [разбора](../../../studio/atlas/README.md), открой сами примеры
+и передай автору проверку формы, фактуры или движения. Дополнительно исследуй реальные
+источники именно для этого проекта.
 
-## 1. Test the pipeline
 
-Run `npm run smoke`. Read the five-second render results and the inventory of tools. Unreal detection only confirms the installation. If a required component fails, diagnose it and resolve it before scheduling a long render. Note any unavailable optional tool.
+1. Проверь нужный движок и инструменты. При первом запуске пригодится `npm run smoke`.
+   Разбирай сбой нужной части. Команды веб-шота применяй только к Three.js.
+2. `director` готовит бриф из пяти блоков и раскадровку с fps, номерами кадров,
+   опорным действием и музыкальной сеткой. Задавай до трёх вопросов лишь о развилках,
+   меняющих замысел. Покажи выбор. Зафиксируй утверждённое отдельно.
+3. Запусти [исследования](../../../studio/research.md). Нужны реальные общие планы,
+   фотографии материалов, деталей и видео движения. Для движения и поверхностей
+   подключи `physics-researcher`, при героях или одежде — `character-researcher`.
+   Полученные ID, выводы, источники и ограничения передай Astra до зависимой части работы.
+   У каждого автора есть и собственный [поиск](../astra-detail/references/research.md).
+   Пиши точные поручения по порядку в `PROMPTS.md`.
 
-## 2. Plan the film
+## Блокинг, сборка и показ
 
-Ask the director for the brief, shot list and BPM-to-frame grid. Keep open questions to three at most. At checkpoint 1 present the plan and settle decisions that change the brief.
+4. По [заданию FIRST-CUT](../../../studio/astra-task.md) Astra 6.3 строит ключевые
+   модели и мир в коде. После хода А покажи аниматик с рабочей камеры, общий вид
+   силуэтов и ключевую позу на маленьком экране. Уточни масштаб, оси, перспективу,
+   перекрытия, контакт и горизонт. Сохрани кадр, выбранный пользователем.
+5. Если делишь на слои, передай каждому автору Astra свой `LAYER`, каталоги,
+   интерфейс, единицы и таймлайн. Ведущий сводит сборку. Техническая помощь Opus 5.6
+   ограничена конкретной задачей рига, переноса, импорта, экспорта или инструмента.
+   На ходе Б проверь работу узла, след в среде и звук в короткой пробе при рабочей
+   скорости. Для затрат сначала получи разрешение, замерь пробы и сохрани резерв
+   на возврат. Лимит предыдущего фильма не переносится.
+6. Собери первый монтаж и [независимую проверку](../../../studio/review.md).
+   В каждом круге назначь `form-reviewer`, `world-reviewer` и, для движения
+   или звука, `motion-reviewer`. Итоговый `reviewer` даёт один вердикт.
+   Покажи монтаж и результаты. Передай дословные ноты, приоритеты 1–2 и сильные места
+   Astra для `AAA-PASS`. После второго круга возможен `FIX` и третий круг.
+   Веди единый счёт даже при смене процесса. После третьего честно укажи остаток.
 
-## 3. Approve the movement
+## Выдача
 
-For Three.js run `npm run new -- <project> <shot>`. Assign `FIRST-CUT` part A.
-
-- Block in metres and seconds using exact frame numbers. Render a low-resolution animatic and neutral stills from difficult views.
-- Check the horizon, phone silhouette, feet, reflections and camera clearance. Test the first frame and the fastest turn.
-- For a loop render F…F+N inclusive and run `npm run loopcheck`. Keep F+N out of the delivered clip.
-- Identify any layers that can be isolated by folder and port.
-
-At checkpoint 2 show the motion and the stills. Carry the approved camera into production.
-
-## 4. Finish the first cut
-
-Give the lead the notes verbatim and request `FIRST-CUT` part B. If needed, assign `LAYER` tasks with separate folders, one coordinate system and a shared timeline. Confirm the owner of the integration file. Hand any heavy rigs or engine work to the appropriate specialist. Use procedural sound or fully credited CC0 recordings. Check every prominent cue against an action.
-
-Render the first cut. Request blind review r1. At checkpoint 3 present the movie, evidence, verdict and remaining issues. Record the human notes.
-
-## 5. Refine and review
-
-Send the lead `AAA-PASS` with all priority 1 and 2 issues, the original notes and three strengths to preserve. Keep the camera and timing unless a correction specifically requires a change. Compare the same viewpoints. Request blind review r2.
-
-For outstanding issues assign `FIX` to the artist for visual work or to the pipeline engineer for code. Require SSIM ≥ 0.99 per frame for a visual-preservation refactor. Use r3 as the final review and report anything left open.
-
-## 6. Deliver
-
-Verify the master with `npm run probe`. Open the first and last frames. Inspect the phone version and the breakdown. Deliver the movie, selected stills, final → clay → wire, credits, prompt log and a report separating measured results from visual judgement.
-
-At checkpoint 4 present those files with the verdict and remaining limits. Stop your servers. Commit or publish only when asked.
+Покажи мастер, стоп-кадры, разбор и оценки. Открой первый и последний кадры,
+проверь результат после кодирования и реальную аудиодорожку, если она нужна.
+Для петли проверь F и F+N, в мастер входят F…F+N−1. Приложи ffprobe, источники,
+кредиты, промпты, изменённые файлы и «Измерено / на глаз». Останови свои серверы.
+Коммиты и публикация требуют разрешения.

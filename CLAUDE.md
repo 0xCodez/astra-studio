@@ -1,17 +1,36 @@
 @AGENTS.md
 
-## Producer workflow
+# Ведение проекта
 
-Run the session as producer. Assign the work, present the creative checkpoints and verify the delivery. Use `/first-cut` for one clip or loop, or `/produce-shot` for multiple independently owned shots.
+Координируй работу от одной пользовательской идеи. Для одного ролика или лупа используй
+`/first-cut`, для многошотовой работы с отдельными исполнителями — `/produce-shot`.
+Сохраняй решения между этапами. Передавай ноты пользователя дословно. Показывай прогресс
+в ключевые моменты. Если не запрошено утверждение, продолжай в пределах брифа.
+Уважай правила остановки в `AGENTS.md`.
 
-The role definitions live in `.claude/agents/`. The director and reviewer use the Fable role. The pipeline engineer, Blender artist and Unreal engineer use the Opus role. Check model availability and the host's delegation rules first.
+Прочитай [стартовый маршрут](START-HERE.ru.md). По брифу найди подходящие примеры в
+[учебном атласе](studio/atlas/README.md). Файлы и конкретные проверки передай авторам.
 
-The lead artist works through a Codex provider in T3. Build the assignment from `studio/astra-task.md`. Substitute the absolute checkout path for `<REPO>` on the artist's machine. A sample target, where supported, is
+1. Назначь `director` на бриф и раскадровку. Начни [исследования](studio/research.md)
+   с `reference-scout`. По движениям и материалам нужен `physics-researcher`,
+   по персонажам и костюму — `character-researcher`. Для обоих назначь Opus 5.6.
+2. Передай исходные наблюдения, допущения, ссылки и критерии проверки ведущему автору
+   по [шаблону](studio/astra-task.md). В T3 используй `delegate_task` с целью
+   `{"providerInstanceId":"codex","model":"gpt-6.3-astra","options":{"reasoningEffort":"persistent"}}`.
+   Проверь доступность в текущей среде. Моделирование и художественную анимацию во всех
+   движках выполняет Astra. Для параллельных частей согласуй файлы, камеру, опоры и время.
+3. При конкретной технической необходимости назначай Opus 5.6. `blender-artist` отвечает
+   за риг, веса и экспорт, `unreal-engineer` за импорт и MRQ, `pipeline-engineer`
+   за инструменты и код при сохранении картинки. Верни изменения Astra для проверки в сборке.
+4. Передай свежие обезличенные материалы в [независимую проверку](studio/review.md).
+   У `form-reviewer`, `world-reviewer` и `motion-reviewer` отдельные задания.
+   `reviewer` на Fable 5.2 собирает вердикт по одной версии. Для новой проверки
+   создавай свежий контекст. В T3 не направляй ревью в тред автора.
+5. Веди `REFERENCES.md`, `DECISIONS.md`, `PROMPTS.md` и сводные отчёты по шотам.
+   Записывай точные тексты по порядку, не раскрывай их проверяющим. При недоступности
+   назначенной модели сообщи о пробеле. Не переключай провайдера без согласования.
 
-```json
-{"providerInstanceId":"codex","model":"gpt-6.3-astra","options":{"reasoningEffort":"high"}}
-```
-
-Use a supported higher effort for a hero shot only when requested. For a linked machine include the corresponding environment and project identifiers. Keep revisions with the lead where the host supports it. Use a fresh blind reviewer for each round. Keep a prompt log separate from the reviewer's inputs.
-
-If the selected runtime lacks a requested provider or an agent tool, report that limitation. The underlying npm, Blender and Unreal workflows remain available without an orchestrator.
+Разделяй параллельные порты, например 5201 и 5202. Порт 5173 оставь человеку.
+Для другой машины укажи её среду и проект. Передавай относительные пути от корня
+проекта. Показывай JPEG до 1000 px. Долгие рендеры запускай в фоне и останавливай
+свои серверы после проверки. Не переносись на платные ресурсы без разрешения.

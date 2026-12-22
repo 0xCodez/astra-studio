@@ -1,79 +1,169 @@
-# Astra Studio · Production guide
+# Astra Studio — правила для всех агентов
 
-Build motion graphics, films and games in code. This guide applies to everyone working in the repository. Read the project brief and storyboard before changing a shot.
+Студия делает motion-видео, синематики и игры кодом. Эти правила читают все модели:
+Claude (через CLAUDE.md) и Codex/Astra (этот файл подхватывается автоматически).
 
-## Team
+## Команда
 
-| Role | Studio setup | Responsibility |
-| --- | --- | --- |
-| Director | Fable 5.2 | Turn the idea into a five-part brief, shot list and beat grid. |
-| Lead artist | GPT-6.3 Astra via Codex | Own the first cut, staging, lighting, sound and export. Handle hero shots in a larger film. |
-| Pipeline engineer | Opus 5.5 | Maintain shared tools and refactor shots while preserving their appearance. |
-| Blender artist | Opus 5.5 | Model, rig and animate, then supply reusable GLB assets. |
-| Unreal engineer | Opus 5.5 | Build levels and Sequencer tracks. Render with Movie Render Queue. |
-| Reviewer | Fable 5.2 | Inspect frames against the brief and report timecoded findings without knowing the author. |
+| Роль | Модель | За что отвечает |
+|---|---|---|
+| Режиссёр | Fable 5.2 | бриф из 5 блоков → шот-лист → аниматик на музыкальной сетке |
+| Ведущий исполнитель и моделлер | GPT-6.3 Astra (Codex) | ведёт образ и все 3D-модели, включая Blender, от силуэта до сборки, света, звука и экспорта |
+| Поиск референсов | `reference-scout` | находит и открывает фотографии, детали материалов и записи движения для команды |
+| Физика | Opus 5.6 · `physics-researcher` | разбирает все движения и материалы, силы, контакты, реакцию среды, свет и звук |
+| Персонажи и костюм | Opus 5.6 · `character-researcher` | изучает анатомию, позу, стиль, одежду, крой, волосы и реквизит |
+| Пайплайн-инженер | Opus 5.6 | точечно: рефакторинг кода Astra без изменения картинки, общие модули, инструменты |
+| Технический специалист Blender | Opus 5.6 | риги и веса, перенос анимации, техническая работа с MPFB, кэши, конвертация GLB |
+| Unreal-инженер | Opus 5.6 | импорт, привязки, Sequencer, рендер MRQ по постановке Astra |
+| Независимые проверки | `form-reviewer`, `world-reviewer`, `motion-reviewer` | конструкция и силуэт, материалы и среда, движение и звук |
+| Ревьюер | Fable 5.2 | слепая приёмка и единый вердикт по доказательствам за круг |
 
-These names describe one working configuration. Check the provider's available models before assigning work. The command-line tools work independently of model access.
+Во всех режимах, включая отдельную правку, **Astra 6.3** проектирует и строит геометрию
+героев, фона, персонажей, техники и окружения, отвечает за материалы и характер движения.
+При разделении моделей выделяй части другим исполнителям Astra. Имя `blender-artist`
+сохранено для совместимости только с техническими задачами. Сложность меша и выбор движка
+не меняют авторство. Opus 5.6 ведёт исследования и решает узкие инженерные задачи.
+Если нужная модель недоступна, сообщи об этом. Не подменяй её другой без согласования.
 
-Use `/first-cut` for one clip or loop with a single lead. Use `/produce-shot` for a multi-shot project with separate owners. Build the scene in Three.js, Blender, Unreal Engine or Python. Use references to direct the work. Keep image, video and 3D generation services and photographic backplates out of the production path.
+**Два пайплайна.** `/first-cut` — один ролик или луп от брифа до мастера, Astra ведёт
+сама (по умолчанию). `/produce-shot` — многошотовый проект с жёстким разделением ролей
+(например, Unreal-синематик из многих шотов).
 
-## Directory map
+**Картинку не генерируем.** Никаких image/video/3D-gen моделей и фото-подложек:
+всё строится в 3D и коде (Three.js, Blender, Unreal, Python). Изображения — только как референс.
 
-| Folder | Contents |
-| --- | --- |
-| `projects/<project>/` | Brief, storyboard, decisions, reviews, credits and the prompt log |
-| `threejs/<project>/<shot>/` | One shot, including its HTML entry point, timeline and shaders |
-| `threejs/shared/` | Stage, design tokens, easing, seeded randomness, timing and render passes |
-| `threejs/_template/` | Starter shot for `npm run new -- <project> <shot>` |
-| `blender/<project>/` | Background scripts derived from `blender/_template.py` |
-| `unreal/<project>/` | Engine project, editor scripts, sequences and render presets |
-| `python/kinetic/` | Typography, frame generation and FFmpeg export |
-| `assets/<project>/` | Original, local meshes, textures and reusable assets |
-| `renders/<project>/<shot>/` | Generated frames, review sheets and clips, excluded from Git |
-| `tools/` | Capture, comparison, media verification and procedural sound |
+## Структура
 
-## Three.js shot contract
-
-1. Create the shot with `createStage` and `run` from `threejs/shared/stage.js`. Preserve the 1280 × 720 default, `preserveDrawingBuffer`, the `?t=<seconds>` endpoint and `window.__frameReady`.
-2. Compute state from the requested time. Use `mulberry32(seed)` from `shared/prng.js`. Never call `Math.random()` in shot code. The same timestamp must yield the same pixels.
-3. Source colours from `shared/tokens.js`. Give a new colour a token and record its purpose in `DECISIONS.md`. Keep hex literals out of shots.
-4. Use `three`, `three/examples/jsm/*` and local assets only. Use the shared system font stack and canvas textures for text.
-5. Test headless Chromium with SwiftShader. Aim for about two seconds per frame or faster. Report measured performance and the rendering device.
-
-## Code and art direction
-
-- Define named beats in seconds in one `TIMELINE` near the top of `main.js`. Use stage dimensions, named constants and descriptive identifiers. Reserve single letters for indices and familiar mathematics.
-- Keep shader sources separate and document each uniform. Remove temporary scene edits and debugging workarounds before delivery.
-- Keep highlight texture visible through flashes. Give quiet frames depth and a clear subject. Preserve the subject's continuity across each beat.
-- Keep titles inside a 5% safe area on a quiet background. Omit all type and framing when the brief calls for a clean image.
-- Overlap easing windows, inspect joint motion and check silhouettes on a phone. Keep the action understandable with audio muted.
-- Use synthesized audio from `tools/sound/` or attributed CC0 recordings. Attach every significant cue to an action in the image.
-
-## Inspect the actual frames
-
-Use one private port per artist. Leave port 5173 available to the operator. In the first terminal run
-
-```sh
-npm run dev -- --port 5201 --strictPort
+```
+projects/<project>/        BRIEF.md, STORYBOARD.md, DECISIONS.md, REFERENCES.md, REVIEW-*.md, CREDITS.md, PROMPTS.md
+threejs/<project>/<shot>/  код шота (index.html, main.js, свои модули)
+threejs/shared/            общие модули студии: stage, tokens, ease, prng, timeline
+threejs/_template/         шаблон нового шота
+blender/<project>/         Blender-скрипты; blender/_template.py — шаблон
+python/kinetic/            кинетическая типографика: NumPy + Pillow → кадры → FFmpeg
+assets/<project>/          общие ассеты (GLB, текстуры) — только локальные файлы
+renders/<project>/<shot>/  кадры, контакт-листы, видео (не в git)
+tools/                     screenshot, video, sheet, compare, new, probe, loopcheck, phone,
+                           smoke, breakdown, mux; tools/sound/ — синтез звука и cue-микшер
 ```
 
-In a second terminal, after creating `winter/intro`, run
+Для Three.js создай шот командой `npm run new -- <project> <shot>`. В Blender и Unreal
+используй те же документы проекта без создания лишнего веб-шота.
 
-```sh
-npm run shot -- http://localhost:5201/winter/intro/ renders/winter/intro/frame 0 1 2 3 4 4.9
-npm run sheet -- renders/winter/intro/sheet.png renders/winter/intro
-npm run video -- http://localhost:5201/winter/intro/ renders/winter/intro/shot.mp4 5 30
-npm run probe -- renders/winter/intro/shot.mp4
+## От референса до пробы
+
+Сразу после брифа открой [короткий маршрут](START-HERE.ru.md) и по смыслу задачи выбери
+1–3 [учебных разбора](studio/atlas/README.md). Команда `npm run study -- "описание"`
+подбирает кандидатов, если доступен Node. Открой картинки и способ проверки. Сохрани
+выбор пользователя и найди в сети реальный аналог. Не копируй старый сюжет или палитру.
+
+Запуск исследователей и проверяющих — задача координатора. Назначенный исполнитель
+выполняет свою часть сам, возвращает результат и не запускает вложенные команды.
+
+- Для каждого визуального задания режиссёр, авторы и проверяющие **обязательно ищут в сети**
+  реальные материалы и примеры конкретных деталей по своей части. Начни с [правил исследования](.claude/skills/astra-detail/references/research.md).
+  До моделирования запусти `reference-scout` для общих источников. Каждый автор слоя дополнительно
+  ищет свои крупные планы. Открой само фото или фрагмент видео. Сниппет и пересказ не подтверждают вид.
+  В `REFERENCES.md` свяжи ссылку и деталь с решением и кадром проверки. Только технические задачи
+  без изменения образа, звука или движения не требуют этого прохода.
+- Указания пользователя о приватности и запрете сети имеют приоритет. В поиск отправляй общие
+  описания реальных аналогов. Не передавай пользовательские кадры, рабочие файлы или закрытый бриф.
+  При отсутствии доступа зафиксируй пробел и продолжи доступную работу без вымышленных наблюдений.
+- [Передача исследований](studio/research.md) действует в обоих процессах и в отдельных правках.
+  Для сцен с движением или материалами запусти `physics-researcher`, для персонажей,
+  одежды и разработки их стиля также `character-researcher`. Оба работают на Opus 5.6.
+  Передай их выводы Astra до соответствующей части моделирования и анимации.
+- В `DECISIONS.md` отдели подтверждённое пользователем от предложений. Привяжи одобренный кадр
+  к ракурсу и версии. Проверь, какой модуль реально загружается в сцену. До отделки сравни
+  силуэты из рабочей камеры, масштаб второстепенных объектов и реакцию мира на главное действие.
+- В обоих процессах запускай [независимые проверки](studio/review.md) в новых контекстах.
+  Три специализации работают в рамках одного круга. Проверяющие возвращают находки сообщением.
+  Только координатор пишет общий отчёт. В T3 для другого провайдера используй
+  `delegate_task` с явной моделью. В прямой сессии Codex профильные проверки доступны
+  в `.codex/agents/` с подчёркиваниями, в Claude — в `.claude/agents/` с дефисами.
+  Не запускай один и тот же разбор через оба клиента.
+
+## Контракт шота (Three.js)
+
+1. Сцена строится через `threejs/shared/stage.js` (`createStage` + `run`). Он гарантирует
+   1280×720, `preserveDrawingBuffer`, режим `?t=<сек>` и флаг `window.__frameReady`.
+2. **Детерминизм.** Всё считается от `t`. `Math.random()` запрещён — только
+   `mulberry32(seed)` из `shared/prng.js`. Один `t` всегда даёт один и тот же кадр.
+3. **Цвета только из `shared/tokens.js`.** Если шоту нужен новый цвет — добавь токен
+   и запиши причину в `DECISIONS.md`. Никаких hex-литералов в коде шота.
+4. Только `three` и `three/examples/jsm/*`. Ассеты — только из `assets/`.
+   Шрифт — системный стек из токенов, через canvas-текстуру.
+5. Должно рендериться в headless Chromium (SwiftShader). Тяжёлое — допустимо, если
+   покадровый рендер укладывается в ~2 с на кадр.
+
+## Стандарты кода (уроки bakeoff-01)
+
+- Все тайминги — в одном объекте `TIMELINE` наверху `main.js` (секунды, именованные биты).
+- Никаких магических чисел в логике: размеры берутся из `stage`, коэффициенты — именованные константы.
+- Осмысленные имена. Однобуквенные — только индексы циклов и стандартная математика.
+- Шейдеры — отдельными строками/файлами с комментариями к uniform'ам.
+- Не держать хаков вида «добавить в сцену и сразу убрать» — объясни или убери.
+
+## Стандарты картинки (уроки bakeoff-01)
+
+При создании и доработке визуала, движения или звука применяй
+[Astra Detail](.claude/skills/astra-detail/SKILL.md) в обоих пайплайнах и при отдельных правках.
+Проверь самые уязвимые места в целевом масштабе и в движении, сохраняя выбранный стиль.
+Для чисто технических задач без изменений изображения и звука этот проход не нужен.
+
+- **Экспозиция:** ни один объект не выбивается в плоский белый без деталей.
+  Пик вспышки — короткий, в ядре сохраняется структура.
+- **Фокус в каждом кадре:** даже «пустые» биты имеют точку внимания и глубину,
+  а не равномерный шум по всему кадру.
+- **Объект живёт по брифу:** если бриф говорит «ядро остаётся», оно не исчезает.
+- **Титры:** в safe area (5% от краёв), крупно, на чистом фоне, без шума поверх букв.
+- **Стыки битов** перекрываются easing-окнами; никаких линейных рамп и скачков.
+- **Звук:** только синтез кодом (`tools/sound/`) или CC0. Каждый удар привязан к действию
+  в кадре; ролик должен читаться и без звука.
+
+## Проверка — смотри на пиксели
+
+```bash
+npm run dev -- --port <PORT> --strictPort        # свой порт, у каждого исполнителя разный
+npm run shot -- http://localhost:<PORT>/<project>/<shot>/ renders/<project>/<shot>/frame 0 1 2 3 4 4.9
+npm run sheet -- renders/<project>/<shot>/sheet.png renders/<project>/<shot>
+npm run video -- http://localhost:<PORT>/<project>/<shot>/ renders/<project>/<shot>/shot.mp4 5 30
+npm run compare -- <a.png> <b.png>               # SSIM; ≥ 0.99 = «та же картинка»
 ```
 
-Open the frames and compare them with the storyboard. Inspect a JPEG preview up to 1000 px on the longest side before viewing large frames with an agent. Render expensive jobs in the background or in chunks of roughly eight minutes. Stop any development server you started.
+Открой кадры и сравни с раскадровкой. Чистый лог — не доказательство.
+Перед чтением кадра инструментом сделай превью ≤ 1000 px по длинной стороне (JPEG);
+долгие рендеры (UE, Cycles) — в фоне или кусками до ~8 мин.
+По окончании **останови свой dev-сервер**.
 
-Use `npm run compare -- before.png after.png` for image-preserving changes. Require SSIM ≥ 0.99 on every sampled pair. Check the phone view, first and last frames, transitions and adjacent frames around fast motion. Details are in [the tool guide](tools/README.md).
+Ещё инструменты: `npm run phone` (силуэт на ширине 360 px), `npm run loopcheck` (стык лупа),
+`npm run probe` (ffprobe-отчёт), `npm run breakdown` (final → clay → wire; в Three.js —
+`?pass=clay|wire`), `npm run mux` (звук в MP4), `npm run smoke` (тест пайплайна на 5 с).
 
-For a loop of N = seconds × fps, render F through F+N inclusive. Export F through F+N−1. Compare F+N against F and check velocity through the seam with `npm run loopcheck`.
+**Луп.** N = секунды × fps. Рендерь кадры F…F+N, в мастер экспортируй F…F+N−1,
+`loopcheck` сравнивает кадр F+N с кадром F (картинка и скорость) — стык должен быть невидим.
 
-## Delivery
+## Стандарт сдачи
 
-Put the master with sound, key stills, final → clay → wire breakdown and ffprobe report in `renders/<project>/delivery/`. Keep `CREDITS.md`, the exact assignments in `PROMPTS.md` and the review record in `projects/<project>/`. Separate measured results from visual judgement. Name the frame count, duration, resolution, rate, audio, repeatability and render cost that were actually checked.
+В `renders/<project>/delivery/` и `projects/<project>/`:
+- **мастер** (MP4 со звуком, если он есть), **стоп-кадры** с ключевых ракурсов,
+  **разбор** final → clay → wireframe;
+- **ffprobe-отчёт** (`npm run probe`): длительность, число кадров, разрешение, fps, аудио;
+  первый и последний кадр просмотрены глазами;
+- `CREDITS.md` — инструменты, синтез звука и CC0-источники со ссылками;
+- `PROMPTS.md` — точные тексты задач, отправленных агентам, по порядку;
+- `REFERENCES.md` — просмотренные источники, что взяли из наблюдений, что проверили в кадре и какие пробелы остались;
+- в отчёте раздел **«Измерено / на глаз»**: что подтверждено цифрами (SSIM, ffprobe, производительность — мс на кадр или fps),
+  а что оценено глазами. Не выдавай одно за другое.
 
-Stop after three rounds of review and list unresolved issues. Obtain the owner's approval for spending, deletion, publication, commits and decisions that change the brief. Work inside assigned folders. Leave other artists' files alone. Include paths to changed files and representative frames, plus a short account of what worked, what could improve and what remains uncertain. Leave author model identities out of project files.
+## Правила остановки
+
+- Не больше 3 кругов ревью на шот, затем отчёт как есть.
+- Останавливайся и спрашивай человека: траты, удаление файлов, публикация,
+  неоднозначность, которая меняет бриф.
+- Работай только в своих папках шота. Чужие файлы не трогай. Коммиты — только по просьбе.
+
+## Что возвращать
+
+Список изменённых файлов, пути к кадрам, 3–5 строк: что получилось, что бы улучшил,
+открытые сомнения. Не указывай в файлах, какая ты модель.

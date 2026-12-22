@@ -1,13 +1,16 @@
-# Credits · {{PROJECT}}
+# Кредиты: {{PROJECT}}
 
-## Tools
+Одна строка на источник: что · откуда · лицензия.
 
-List the versions of Three.js, Blender, Unreal Engine and FFmpeg actually used.
+## Инструменты
+- Three.js / Blender / Unreal Engine / FFmpeg — версии:
 
-## Sound
+## Звук
+- Синтез кодом: `tools/sound/` — какие звуки.
+- CC0: название · ссылка · CC0.
 
-Describe each synthesized layer and its script under `tools/sound/`. For every CC0 recording, include the title, creator, source URL and licence.
+## Ассеты
+- Только свои (`assets/{{PROJECT}}/`) или CC0 со ссылкой.
 
-## Assets
-
-Record original assets in `assets/{{PROJECT}}/`. Include the author, URL and licence of any CC0 material.
+## Изученные материалы
+В [журнале](REFERENCES.md) перечисли изученные изображения и записи отдельно от использованных ассетов.

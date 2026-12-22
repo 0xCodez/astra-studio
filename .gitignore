@@ -21,3 +21,10 @@ __pycache__/
 .env.*
 !.env.example
 .claude/settings.local.json
+
+# Private project inputs and sealed transfers
+*.cms
+*.pem
+*.p12
+*.pfx
+*.key

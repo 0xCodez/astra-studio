@@ -1,9 +1,9 @@
-# Prompt log · {{PROJECT}}
+# Промпты: {{PROJECT}}
 
-The producer records exact assignments in chronological order. Keep this file out of blind review.
+Точные тексты задач, отправленных исполнителям, по порядку. Заполняет оркестратор.
+Ревьюеру этот файл не передаётся.
 
-## 01 · Date · Mode · Recipient
-
-```text
-Paste the full assignment here.
+## 1. <дата> · <режим> · <кому>
+```
+<текст задачи>
 ```
